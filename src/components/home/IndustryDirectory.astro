@@ -1,0 +1,107 @@
+---
+// Industries: three of the built sample sites as pictures, then the whole
+// directory as plain links so anyone can find their own trade in one scan.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { categoryMenu, industriesIn } from '../../data/industries';
+import { getPlaybook } from '../../data/playbooks';
+import trades from '../../assets/demos/screenshots/trades-lead-generation.jpg';
+import clinic from '../../assets/demos/screenshots/clinic-practitioner.jpg';
+import restaurant from '../../assets/demos/screenshots/fnb-full-service.jpg';
+
+const samples: { slug: string; shot: ImageMetadata; name: string }[] = [
+  { slug: 'trades-lead-generation', shot: trades, name: 'Contractor' },
+  { slug: 'fnb-full-service', shot: restaurant, name: 'Restaurant' },
+  { slug: 'clinic-practitioner', shot: clinic, name: 'Clinic' },
+];
+const menu = categoryMenu();
+---
+
+<section class="mx-auto max-w-[1200px] px-6 py-20 lg:py-28" aria-labelledby="industries-h">
+  <div class="grid gap-5 lg:grid-cols-[1.75fr_1fr] lg:items-end lg:gap-16">
+    <h2 id="industries-h" class="m-0 max-w-[18ch] text-display">A restaurant site is not a contractor site.</h2>
+    <p class="m-0 max-w-[48ch] text-body text-fg-dim">
+      A barbershop needs a chair booked. A supplier needs a spec sheet
+      downloaded. Open a complete sample site and see what yours could do.
+    </p>
+  </div>
+
+  <ul class="samples">
+    {samples.map((sample) => (
+      <li>
+        <a href={getPlaybook(sample.slug)?.demoUrl ?? '/industries'} class="sample" data-track="demo_view" data-track-label={sample.slug}>
+          <Image src={sample.shot} alt="" widths={[400, 640, 800]} sizes="(min-width: 1024px) 384px, (min-width: 640px) 46vw, 92vw" class="sample__img" loading="lazy" />
+          <span class="sample__name">{sample.name} sample site</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <div class="directory">
+    {menu.map((category) => (
+      <div>
+        <h3 class="m-0 text-body font-semibold">{category.name}</h3>
+        <ul class="m-0 mt-2 list-none p-0">
+          {industriesIn(category.slug).map((industry) => (
+            <li><a href={`/industries/${industry.slug}`} class="directory__link">{industry.name}</a></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .samples {
+    display: grid;
+    gap: 2rem 1.5rem;
+    margin: 3rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sample { display: block; color: var(--color-fg); text-decoration: none; }
+  .sample__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-frame);
+  }
+  .sample__name {
+    display: inline-block;
+    margin-top: 0.9rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-gold);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+    transition: text-decoration-color 160ms ease;
+  }
+  /* Multicol on phones: the groups are uneven and a grid leaves holes. */
+  .directory {
+    columns: 2;
+    column-gap: 1.5rem;
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .directory > div { break-inside: avoid; margin-bottom: 2rem; }
+  .directory__link {
+    display: block;
+    padding-block: 0.3rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-fg-dim);
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+  @media (min-width: 640px) {
+    .samples, .directory { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .directory { display: grid; columns: auto; gap: 2.25rem 1.5rem; }
+    .directory > div { margin-bottom: 0; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sample:hover .sample__name { text-decoration-color: var(--color-fg); }
+    .directory__link:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 4px; }
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+// The full client roster, still and evenly weighted. Greyscale at rest so ten
+// unrelated brand palettes read as one set; full colour on hover.
+import { getImage } from 'astro:assets';
+import { clients } from '../../data/clients';
+
+const logos = await Promise.all(
+  clients.map(async (client) => {
+    const { logo } = client;
+    if (logo.format === 'svg') return { client, src: logo.src, width: logo.width, height: logo.height };
+    const height = 128;
+    const width = Math.round((logo.width / logo.height) * height);
+    const image = await getImage({ src: logo, width, height, format: 'webp' });
+    return { client, src: image.src, width, height };
+  }),
+);
+---
+
+<section class="mx-auto max-w-[1200px] px-6 py-16 lg:py-20" aria-labelledby="clients-h">
+  <h2 id="clients-h" class="m-0 text-body font-normal text-fg-dim">Businesses we've worked with</h2>
+  <ul class="logos">
+    {logos.map(({ client, src, width, height }) => (
+      <li>
+        <a href={client.url} target="_blank" rel="noopener" class="logo">
+          <img
+            src={src}
+            width={width}
+            height={height}
+            alt={client.name}
+            loading="lazy"
+            decoding="async"
+            class:list={[client.logoHeight === 'tall' && 'is-tall']}
+          />
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .logos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 2rem;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 640px) { .logos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 84px;
+  }
+  img {
+    width: auto;
+    max-width: min(150px, 100%);
+    max-height: 46px;
+    object-fit: contain;
+    filter: grayscale(1);
+    opacity: 0.78;
+    /* drops the white box baked into the JPG logos */
+    mix-blend-mode: multiply;
+    transition: filter 200ms ease, opacity 200ms ease;
+  }
+  img.is-tall { max-height: 68px; }
+  .logo:focus-visible img { filter: none; opacity: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    .logo:hover img { filter: none; opacity: 1; }
+  }
+</style>

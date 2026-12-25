@@ -13,19 +13,18 @@ const FORMSPREE = 'https://formspree.io/f/xeepbppp';
   description="Send a message to The Linova Group — web design, development, and marketing for small and mid-sized businesses. Replies within one business day."
   jsonLd={[breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }])]}
 >
-  <div class="plot-grid">
-    <header class="mx-auto max-w-[1100px] px-6 pb-10 pt-24">
-      <p class="label-caps">contact</p>
-      <h1 class="mt-4 font-display text-display text-film">Send a message</h1>
-      <p class="mt-5 max-w-[54ch] text-body text-film-dim">
-        Prefer talking? <a href="/book" data-track="book_click" data-track-label="contact" class="text-gold underline decoration-1 underline-offset-4">Book a call</a> instead —
+  <div class="">
+    <header class="mx-auto max-w-[1200px] px-6 pb-10 pt-24">
+      <h1 class="m-0 text-display">Send a message</h1>
+      <p class="mt-5 max-w-[54ch] text-body text-fg-dim">
+        Prefer talking? <a href="/book" data-track="book_click" data-track-label="contact" class="text-accent underline decoration-1 underline-offset-4">Book a call</a> instead —
         it's usually faster. Either way you get a reply within one business day.
       </p>
     </header>
   </div>
 
-  <div class="mx-auto max-w-[720px] px-6 pb-24">
-    <form data-contact-form action={FORMSPREE} method="POST" class="flex flex-col gap-6" novalidate>
+  <div class="mx-auto max-w-[1200px] px-6 pb-24">
+    <form data-contact-form action={FORMSPREE} method="POST" class="flex max-w-[720px] flex-col gap-6" novalidate>
       <div class="grid gap-6 sm:grid-cols-2">
         <label class="flex flex-col gap-2">
           <span class="label-caps">your name</span>
@@ -64,38 +63,22 @@ const FORMSPREE = 'https://formspree.io/f/xeepbppp';
       <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
 
       <div>
-        <button type="submit" class="rounded-chip border border-gold px-7 py-3.5 text-body text-film transition-colors hover:border-redline">
+        <button type="submit" class="btn btn--primary">
           Send the message
         </button>
       </div>
 
-      <p data-form-ok hidden class="m-0 border border-gold/60 p-4 text-caption text-film">
+      <p data-form-ok hidden class="m-0 border border-line p-4 text-caption text-fg">
         Message sent. You'll hear back within one business day — check the
         email you gave us.
       </p>
-      <p data-form-err hidden class="m-0 border border-redline/60 p-4 text-caption text-film">
+      <p data-form-err hidden class="m-0 border border-danger p-4 text-caption text-fg">
         The message didn't go through. Try again, or email us from your own
-        mail app — the form isn't the only door.
+        mail app — or book a call instead.
       </p>
     </form>
   </div>
 </BaseLayout>
-
-<style>
-  .field {
-    background: color-mix(in srgb, var(--color-ink) 60%, var(--color-navy));
-    border: 1px solid color-mix(in srgb, var(--color-grid) 50%, transparent);
-    border-radius: var(--radius-chip);
-    color: var(--color-film);
-    padding: 0.75rem 1rem;
-    font-size: 1rem;
-    line-height: 1.4;
-  }
-  .field:focus {
-    outline: 2px solid var(--color-film);
-    outline-offset: 1px;
-  }
-</style>
 
 <script>
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');

@@ -1,7 +1,6 @@
 ---
-// Footer — laid out to the format of the live v1 site: a three-equal-column
-// top band (brand / links / CTA block), a hairline divider, then a two-sided
-// baseline row. Plotter & Marker styling throughout; only the shape is v1's.
+// Footer — brand, pages, contact, then a baseline row. Brand navy, so a
+// CloseBand above it reads as one closing field.
 import { Image } from 'astro:assets';
 import wordmark from '../../assets/linova-logo-horizontal-white.png';
 import { nav, site, contact, social } from '../../data/site';
@@ -18,9 +17,7 @@ const socialIcons: Record<string, string> = {
 };
 ---
 
-<footer class="border-t border-gold/30 bg-ink pt-16 pb-8">
-  <!-- 1200px, not v1's 1140 — the nav and every section use 1200, so a
-       narrower footer would sit 30px inboard of everything above it. -->
+<footer data-ground="dark" class="border-t border-line pt-16 pb-8">
   <div class="mx-auto max-w-[1200px] px-6">
 
     <!-- Top: three equal columns -->
@@ -39,7 +36,7 @@ const socialIcons: Record<string, string> = {
             decoding="async"
           />
         </a>
-        <p class="max-w-[34ch] text-caption text-film-dim">
+        <p class="max-w-[34ch] text-caption text-fg-dim">
           Websites, marketing, and content for small and mid-sized businesses.
           Working remotely across the GTA, Canada, and the US.
         </p>
@@ -47,18 +44,18 @@ const socialIcons: Record<string, string> = {
 
       <!-- Pages -->
       <div>
-        <p class="label-caps mb-5">Pages</p>
-        <ul class="flex flex-col gap-3">
+        <h2 class="m-0 mb-3 text-body font-semibold">Pages</h2>
+        <ul class="flex flex-col">
           {nav.links.map((link) => (
-            <li><a href={link.href} class="text-caption text-film-dim transition-colors hover:text-film">{link.label}</a></li>
+            <li><a href={link.href} class="block py-1.5 text-caption text-fg-dim transition-colors hover:text-fg">{link.label}</a></li>
           ))}
         </ul>
       </div>
 
       <!-- Get started -->
       <div>
-        <p class="label-caps mb-5">Get started</p>
-        <p class="mb-5 max-w-[32ch] text-caption text-film-dim">
+        <h2 class="m-0 mb-3 text-body font-semibold">Get started</h2>
+        <p class="mb-5 max-w-[32ch] text-caption text-fg-dim">
           Tell us what you're building. We reply within one business day.
         </p>
 
@@ -67,23 +64,20 @@ const socialIcons: Record<string, string> = {
             href={nav.cta.href}
             data-track="book_click"
             data-track-label="footer"
-            class="inline-flex items-center gap-2 rounded-chip border border-gold px-5 py-2.5 text-caption text-film transition-colors hover:border-redline"
+            class="btn btn--quiet btn--sm"
           >
             {nav.cta.label}
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
-            </svg>
           </a>
-          <a href="/contact" class="inline-block py-1.5 text-caption text-film-dim transition-colors hover:text-film">Send a message</a>
+          <a href="/contact" class="inline-block py-1.5 text-caption text-fg-dim transition-colors hover:text-fg">Send a message</a>
         </div>
 
         {(contact.email || contact.phone) && (
           <ul class="mt-5 flex flex-col gap-2">
             {contact.email && (
-              <li><a href={`mailto:${contact.email}`} class="text-caption text-film-dim transition-colors hover:text-film">{contact.email}</a></li>
+              <li><a href={`mailto:${contact.email}`} class="text-caption text-fg-dim transition-colors hover:text-fg">{contact.email}</a></li>
             )}
             {contact.phone && (
-              <li><a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} class="text-caption text-film-dim transition-colors hover:text-film">{contact.phone}</a></li>
+              <li><a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} class="text-caption text-fg-dim transition-colors hover:text-fg">{contact.phone}</a></li>
             )}
           </ul>
         )}
@@ -110,20 +104,20 @@ const socialIcons: Record<string, string> = {
     </div>
 
     <!-- Divider + baseline row -->
-    <div class="flex flex-col items-start justify-between gap-3 border-t border-film/12 pt-8 sm:flex-row sm:items-center">
-      <p class="text-[0.75rem] text-film-dim/70">
+    <div class="flex flex-col items-start justify-between gap-3 border-t border-line pt-8 sm:flex-row sm:items-center">
+      <p class="text-[0.875rem] text-fg-dim">
         © {year} Linova Group. All rights reserved.
       </p>
       <!-- -my-1.5 keeps the row's height where it was while py-1.5 lifts the
            tap targets to 24px+ (WCAG 2.2 2.5.8). -->
-      <p class="-my-1.5 flex gap-5 text-[0.75rem]">
-        <a href="/privacy" class="inline-block py-1.5 text-film-dim/70 transition-colors hover:text-film">Privacy</a>
-        <a href="/terms" class="inline-block py-1.5 text-film-dim/70 transition-colors hover:text-film">Terms</a>
+      <p class="-my-1.5 flex gap-5 text-[0.875rem]">
+        <a href="/privacy" class="inline-block py-1.5 text-fg-dim transition-colors hover:text-fg">Privacy</a>
+        <a href="/terms" class="inline-block py-1.5 text-fg-dim transition-colors hover:text-fg">Terms</a>
         {/* The Unsplash API Guidelines require the photographer credited
             wherever a photo is shown. The demo sites carry theirs on their own
             footer; this is where the marketing site's own pictures — the
             industry heroes and the service mosaics — carry it. */}
-        <a href="/credits" class="inline-block py-1.5 text-film-dim/70 transition-colors hover:text-film">Photo credits</a>
+        <a href="/credits" class="inline-block py-1.5 text-fg-dim transition-colors hover:text-fg">Photo credits</a>
       </p>
     </div>
 
@@ -140,14 +134,14 @@ const socialIcons: Record<string, string> = {
     width: 44px;
     height: 44px;
     margin-block: -11px;
-    color: var(--color-film-dim);
-    transition: color 0.25s var(--ease-plot);
+    color: var(--color-fg-dim);
+    transition: color 160ms ease;
   }
   .social-link svg {
     width: 22px;
     height: 22px;
   }
   .social-link:hover {
-    color: var(--color-gold);
+    color: var(--color-fg);
   }
 </style>

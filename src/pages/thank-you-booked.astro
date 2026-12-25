@@ -18,39 +18,36 @@ const steps: [string, string][] = [
   description="Your call is confirmed. Here's what happens between now and then."
   noindex
 >
-  <div class="plot-grid">
-    <header class="mx-auto max-w-[1000px] px-6 pb-10 pt-24">
-      <p class="label-caps">call confirmed</p>
-      <h1 class="mt-4 max-w-[14ch] font-display text-display text-film">
-        You're booked<span class="text-redline">.</span>
+  <div class="">
+    <header class="mx-auto max-w-[1200px] px-6 pb-10 pt-24">
+      <h1 class="m-0 max-w-[14ch] text-display">
+        You're booked.
       </h1>
-      <p class="mt-5 max-w-[52ch] text-body text-film-dim">
+      <p class="mt-5 max-w-[52ch] text-body text-fg-dim">
         Check your inbox for the invite. Here's what happens between now and
         the call.
       </p>
     </header>
   </div>
 
-  <div class="mx-auto max-w-[1000px] px-6 pb-24">
-    <ol class="m-0 grid list-none gap-px border border-grid/40 bg-grid/40 p-0 md:grid-cols-2">
-      {steps.map(([title, detail], i) => (
-        <li class="bg-navy p-6">
-          <p class="label-caps m-0">{String(i + 1).padStart(2, '0')}</p>
-          <p class="m-0 mt-3 text-body font-medium text-film">{title}</p>
-          <p class="m-0 mt-2 text-caption text-film-dim">{detail}</p>
+  <div class="mx-auto max-w-[1200px] px-6 pb-24">
+    <ol class="m-0 grid list-none gap-x-12 gap-y-8 p-0 md:grid-cols-2">
+      {steps.map(([title, detail]) => (
+        <li class="border-t border-line pt-5">
+          <p class="m-0 text-body font-semibold text-fg">{title}</p>
+          <p class="m-0 mt-2 text-caption text-fg-dim">{detail}</p>
         </li>
       ))}
     </ol>
 
     <div class="mt-16">
-      <p class="label-caps">while you wait</p>
       <a
         href="/work"
-        class="mt-3 inline-block font-display text-title text-film no-underline transition-colors hover:text-gold"
+        class="mt-3 inline-block text-title no-underline transition-colors hover:text-accent"
       >
-        See the work<span class="text-gold">.</span>
+        See the work.
       </a>
-      <p class="mt-4 max-w-[52ch] text-caption text-film-dim">
+      <p class="mt-4 max-w-[52ch] text-caption text-fg-dim">
         Every study is a live site with real customers on it. Open one on your
         phone before we talk.
       </p>

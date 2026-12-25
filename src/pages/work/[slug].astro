@@ -2,6 +2,7 @@
 // /work/[slug] — case study detail.
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CloseBand from '../../components/shell/CloseBand.astro';
 import { fetchCaseStudies, type CaseStudyView } from '../../lib/caseStudies';
 import { getIndustry } from '../../data/industries';
 import { breadcrumbs } from '../../lib/jsonld';
@@ -39,32 +40,32 @@ const seoTitle =
   ]}
   pageEvent={{ name: 'case_study_view', params: { study: study.slug } }}
 >
-  <article style={`--vx: ${industry?.accent ?? 'var(--color-gold)'}`}>
-    <header class="plot-grid">
-      <div class="mx-auto max-w-[1000px] px-6 pb-12 pt-24">
-        <nav class="label-caps" aria-label="Breadcrumb">
-          <a href="/work" class="hover:text-film">work</a>
+  <article style={`--vx: ${industry?.accent ?? 'var(--color-accent)'}`}>
+    <header class="">
+      <div class="mx-auto max-w-[1200px] px-6 pb-12 pt-24">
+        <nav class="label-caps mb-5" aria-label="Breadcrumb">
+          <a href="/work" class="hover:text-fg">work</a>
           {industry && (
             <>
               <span aria-hidden="true"> / </span>
-              <a href={`/work/section/${industry.slug}`} class="hover:text-film">
-                {industry.name.toLowerCase()}
+              <a href={`/work/section/${industry.slug}`} class="hover:text-fg">
+                {industry.name}
               </a>
             </>
           )}
           <span aria-hidden="true"> / </span>
-          <span style="color: var(--vx)">{study.client.toLowerCase()}</span>
+          <span style="color: var(--color-accent)">{study.client}</span>
         </nav>
-        <h1 class="mt-6 max-w-[18ch] font-display text-display text-film">{study.title}</h1>
+        <h1 class="m-0 max-w-[18ch] text-display">{study.title}</h1>
         <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-2">
           {industry && (
-            <a href={`/industries/${industry.slug}`} class="label-caps inline-block py-1.5 normal-case tracking-normal underline decoration-1 underline-offset-4 hover:text-film">
-              {industry.name.toLowerCase()}
+            <a href={`/industries/${industry.slug}`} class="label-caps inline-block py-1.5 underline decoration-1 underline-offset-4 hover:text-fg">
+              {industry.name}
             </a>
           )}
           {study.liveUrl && (
-            <a href={study.liveUrl} target="_blank" rel="noopener" class="label-caps inline-block py-1.5 normal-case tracking-normal underline decoration-1 underline-offset-4 hover:text-film">
-              visit the live site ↗
+            <a href={study.liveUrl} target="_blank" rel="noopener" class="label-caps inline-block py-1.5 underline decoration-1 underline-offset-4 hover:text-fg">
+              Visit the live site
             </a>
           )}
         </div>
@@ -73,7 +74,7 @@ const seoTitle =
 
     {(study.image || study.imageUrl) && (
       <div class="mx-auto max-w-[1200px] px-6">
-        <div class="overflow-hidden border border-grid/40">
+        <div class="overflow-hidden rounded-frame border border-line">
           {study.image ? (
             <Image
               src={study.image}
@@ -91,46 +92,39 @@ const seoTitle =
       </div>
     )}
 
-    <div class="mx-auto max-w-[1000px] px-6 py-16">
-      <section aria-label="The challenge">
-        <h2 class="label-caps">the challenge</h2>
-        <p class="mt-4 max-w-[62ch] text-heading font-normal leading-snug text-film">{study.challenge}</p>
+    <div class="mx-auto max-w-[1200px] px-6 py-16 lg:py-24">
+      <section class="grid gap-6 lg:grid-cols-[1fr_1.75fr] lg:gap-16" aria-label="The challenge">
+        <h2 class="m-0 text-title">The challenge</h2>
+        <p class="m-0 max-w-[65ch] text-body text-fg-dim">{study.challenge}</p>
       </section>
 
-      <section class="mt-16" aria-label="The build">
-        <h2 class="label-caps">the build</h2>
-        <div class="mt-4 flex max-w-[65ch] flex-col gap-5 text-body text-film-dim">
+      <section class="mt-16 grid gap-6 lg:grid-cols-[1fr_1.75fr] lg:gap-16" aria-label="The build">
+        <h2 class="m-0 text-title">The build</h2>
+        <div class="flex max-w-[65ch] flex-col gap-5 text-body text-fg-dim">
           {study.approach.map((paragraph) => <p class="m-0">{paragraph}</p>)}
         </div>
       </section>
 
-      <section class="mt-16" aria-label="What shipped">
-        <h2 class="label-caps">what shipped</h2>
-        <dl class="m-0 mt-6 grid gap-px border border-grid/40 bg-grid/40 md:grid-cols-2">
+      <section class="mt-16 grid gap-6 lg:grid-cols-[1fr_1.75fr] lg:gap-16" aria-label="What shipped">
+        <h2 class="m-0 text-title">What shipped</h2>
+        <dl class="m-0 grid gap-x-12 gap-y-7 md:grid-cols-2">
           {study.shipped.map((item) => (
-            <div class="bg-navy p-6">
-              <dt class="text-body font-medium text-film">{item.what}</dt>
-              <dd class="m-0 mt-2 text-caption text-film-dim">{item.detail}</dd>
+            <div>
+              <dt class="text-body font-semibold text-fg">{item.what}</dt>
+              <dd class="m-0 mt-2 text-caption text-fg-dim">{item.detail}</dd>
             </div>
           ))}
         </dl>
       </section>
 
       <section class="mt-16 flex flex-wrap items-center gap-3" aria-label="Stack">
-        <h2 class="label-caps m-0 mr-2">stack</h2>
+        <h2 class="m-0 mr-2 text-body font-semibold">Built with</h2>
         {study.stack.map((tech) => (
-          <span class="rounded-chip border border-grid/50 px-3 py-1.5 font-label text-[0.75rem] text-film-dim">{tech}</span>
+          <span class="rounded-chip border border-line px-3 py-1.5 font-label text-[0.75rem] text-fg-dim">{tech}</span>
         ))}
       </section>
     </div>
 
-    <section class="border-t border-grid/30 bg-ink">
-      <div class="mx-auto max-w-[1000px] px-6 py-20">
-        <p class="label-caps">want one like it</p>
-        <a href="/book" class="mt-4 inline-block font-display text-display text-film no-underline transition-colors hover:text-gold">
-          Book a call<span class="text-redline">.</span>
-        </a>
-      </div>
-    </section>
+    <CloseBand heading="Want one like it?" track="case_study" />
   </article>
 </BaseLayout>

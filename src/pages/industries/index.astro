@@ -3,6 +3,7 @@
 // find their own trade fast: category rail on top, then the playbooks under
 // their group heading, each row carrying the specific businesses it covers.
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CloseBand from '../../components/shell/CloseBand.astro';
 import SectionRail from '../../components/shell/SectionRail.astro';
 import IndustrySearch from '../../components/industries/IndustrySearch.astro';
 import IndustryCards from '../../components/industries/IndustryCards.astro';
@@ -12,7 +13,7 @@ import { breadcrumbs } from '../../lib/jsonld';
 const menu = categoryMenu();
 // The symbol id is the category slug; "all" carries its own glyph.
 const railItems = [
-  { label: 'all', href: '/industries', count: industries.length, symbol: 'all' },
+  { label: 'All', href: '/industries', count: industries.length, symbol: 'all' },
   ...menu.map((category) => ({
     label: category.name,
     href: `/industries/category/${category.slug}`,
@@ -27,15 +28,12 @@ const railItems = [
   description="One build system, a playbook per vertical: trades, restaurants, clinics, auto, retail, schools, suppliers and more — grouped so you can find yours."
   jsonLd={[breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Industries', path: '/industries' }])]}
 >
-  <div class="plot-grid">
+  <div class="">
     <header class="mx-auto max-w-[1200px] px-6 pb-10 pt-24">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-        <p class="label-caps">industries</p>
-      </div>
-      <h1 class="mt-4 max-w-[18ch] font-display text-display text-film">
-        Designed for your Industry
+      <h1 class="m-0 max-w-[18ch] text-display">
+        Designed for your industry
       </h1>
-      <p class="mt-5 max-w-[54ch] text-body text-film-dim">
+      <p class="mt-5 max-w-[54ch] text-body text-fg-dim">
         We've done the work to find what works for your industry. Pick your
         group, then find the line that describes what you actually do.
       </p>
@@ -50,42 +48,33 @@ const railItems = [
     <IndustrySearch total={industries.length} />
   </SectionRail>
 
-  <div class="plot-grid pb-4">
+  <div class="pb-4">
     {menu.map((category, i) => (
       <section
-        class:list={['pb-16 pt-14', i > 0 && 'border-t border-gold/40']}
+        class:list={['pb-16 pt-14', i > 0 && 'border-t border-line']}
         aria-labelledby={`group-${category.slug}`}
         data-industry-group
       >
         <div class="mx-auto max-w-[1200px] px-6 pb-6">
           <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
-            <h2 id={`group-${category.slug}`} class="m-0 font-display text-heading text-film">
-              <a href={`/industries/category/${category.slug}`} class="no-underline hover:text-gold">
+            <h2 id={`group-${category.slug}`} class="m-0 font-display text-heading text-fg">
+              <a href={`/industries/category/${category.slug}`} class="no-underline hover:text-accent">
                 {category.name}
               </a>
             </h2>
 
           </div>
-          <p class="mt-2 max-w-[64ch] text-caption text-film-dim">{category.blurb}</p>
+          <p class="mt-2 max-w-[64ch] text-caption text-fg-dim">{category.blurb}</p>
         </div>
         <IndustryCards items={industriesIn(category.slug)} />
       </section>
     ))}
 
-    <div class="mx-auto max-w-[1200px] px-6 py-20">
-      <p class="max-w-[52ch] text-body text-film-dim">
-        Not on the list? The system doesn't care what you sell — the playbook
-        just hasn't been written yet.{' '}
-        <a href="/book" class="text-gold underline decoration-1 underline-offset-4">Book a call</a>{' '}
-        and we'll write it on the spot.
-      </p>
-    </div>
   </div>
-</BaseLayout>
 
-<script>
-  import { magnetic } from '../../lib/motion';
-  document
-    .querySelectorAll<HTMLElement>('[data-magnetic-row]')
-    .forEach((row) => magnetic(row, 0.02, 4));
-</script>
+  <CloseBand
+    heading="Not on the list?"
+    text="The system works for any trade. Yours just hasn't been written up yet. Book a call and we'll work it out with you."
+    track="industries"
+  />
+</BaseLayout>

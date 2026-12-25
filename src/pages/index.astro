@@ -1,40 +1,29 @@
 ---
-// Homepage v2 — the acts (design plan, sheet 01).
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Opening from '../components/opening/Opening.astro';
-import LogoMarquee from '../components/clients/LogoMarquee.astro';
-import FitSection from '../components/fit/FitSection.astro';
-import FeaturesSection from '../components/features/FeaturesSection.astro';
-import HandoffSection from '../components/handoff/HandoffSection.astro';
-import WorkSection from '../components/work/WorkSection.astro';
-import ProofSection from '../components/proof/ProofSection.astro';
-import CloseSection from '../components/close/CloseSection.astro';
+import Hero from '../components/home/Hero.astro';
+import ClientLogos from '../components/home/ClientLogos.astro';
+import ServicesList from '../components/home/ServicesList.astro';
+import SelectedWork from '../components/home/SelectedWork.astro';
+import IndustryDirectory from '../components/home/IndustryDirectory.astro';
+import SiteSystems from '../components/home/SiteSystems.astro';
+import GoogleReviews from '../components/proof/GoogleReviews.astro';
+import FounderNote from '../components/home/FounderNote.astro';
+import CloseBand from '../components/shell/CloseBand.astro';
 import { site } from '../data/site';
 ---
 
 <BaseLayout
-  title="The Linova Group — websites • marketing • content"
+  title="The Linova Group — websites and marketing for small business"
   description={site.description}
   withBusinessJsonLd
 >
-  <Opening />
-  <LogoMarquee />
-  <FitSection />
-  <FeaturesSection />
-  <HandoffSection />
-  <WorkSection />
-  <CloseSection />
+  <Hero />
+  <ClientLogos />
+  <ServicesList />
+  <SelectedWork />
+  <IndustryDirectory />
+  <SiteSystems />
+  <GoogleReviews />
+  <FounderNote />
+  <CloseBand />
 </BaseLayout>
-
-<script>
-  // Page-level scroll boot. The sections below the hero drive ScrollTrigger,
-  // and brief §5 says every scroll effect runs through Lenis — so the engine
-  // starts once here rather than inside whichever section happens to be
-  // first. Dynamic-imported after paint so it stays off the LCP path.
-  import { prefersReducedMotion, afterLoad } from '../lib/motion';
-
-  if (!prefersReducedMotion()) afterLoad(async () => {
-    const { initSmoothScroll } = await import('../lib/motion/scroll');
-    initSmoothScroll();
-  });
-</script>

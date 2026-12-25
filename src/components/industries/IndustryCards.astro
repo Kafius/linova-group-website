@@ -39,10 +39,8 @@ const { items } = Astro.props;
       <a
         href={`/industries/${industry.slug}`}
         class="industry-card group flex w-full flex-col"
-        style={`--vx: ${industry.accent}`}
-        data-magnetic-row
       >
-        <span class="block overflow-hidden" style="color: var(--vx)">
+        <span class="block overflow-hidden">
           <IndustryPhoto
             slug={industry.slug}
             name={industry.name}
@@ -50,22 +48,22 @@ const { items } = Astro.props;
             alt={industry.heroPhoto.alt}
             sizes="(min-width: 1024px) 370px, (min-width: 640px) 46vw, 90vw"
             widths={[400, 560, 740]}
-            class="aspect-[3/2] w-full opacity-85 transition-opacity duration-300 group-hover:opacity-100"
+            class="aspect-[3/2] w-full"
           />
         </span>
 
         <span class="flex flex-1 flex-col p-5">
           <span
             class="block font-display text-heading font-semibold leading-tight"
-            style="color: var(--vx)"
+           
           >
             {industry.name}
           </span>
 
           <Covers items={industry.covers} class="mt-4" />
 
-          <span class="label-caps mt-auto block pt-5 text-gold" aria-hidden="true">
-            see our package →
+          <span class="card__more mt-auto block pt-5" aria-hidden="true">
+            See the package
           </span>
         </span>
       </a>
@@ -93,15 +91,19 @@ const { items } = Astro.props;
   }
 
   .industry-card {
-    border: 1px solid rgba(77, 77, 143, 0.4);
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-frame);
     text-decoration: none;
-    transition:
-      border-color 0.3s var(--ease-plot),
-      background-color 0.3s var(--ease-plot);
+    transition: border-color 160ms ease;
+  }
+  .card__more {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-fg);
   }
   .industry-card:hover {
-    border-color: color-mix(in srgb, var(--vx) 55%, transparent);
-    background: color-mix(in srgb, var(--vx) 6%, transparent);
+    border-color: var(--color-fg);
   }
 
   @media (prefers-reduced-motion: reduce) {

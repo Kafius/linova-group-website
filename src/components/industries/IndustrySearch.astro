@@ -133,18 +133,18 @@ const { total } = Astro.props;
     gap: 0.7rem;
     max-width: 34rem;
     padding: 0.35rem 0 0.35rem 0.1rem;
-    border-bottom: 1px solid rgba(77, 77, 143, 0.55);
-    transition: border-color 0.2s var(--ease-plot);
+    border-bottom: 1px solid var(--color-line);
+    transition: border-color 0.2s var(--ease-out);
   }
   .search__field:focus-within {
-    border-color: var(--color-gold);
+    border-color: var(--color-accent);
   }
 
   .search__icon {
     flex: none;
     width: 16px;
     height: 16px;
-    color: var(--color-gold);
+    color: var(--color-accent);
   }
 
   .search__input {
@@ -152,14 +152,14 @@ const { total } = Astro.props;
     min-width: 0;
     border: 0;
     background: transparent;
-    color: var(--color-film);
+    color: var(--color-fg);
     font-family: var(--font-sans);
     font-size: var(--text-body);
   }
   .search__input::placeholder {
     /* 0.62 alpha on the navy ground clears AA for placeholder text, which is
        still text somebody has to read. */
-    color: rgba(239, 241, 248, 0.62);
+    color: var(--color-fg-dim);
   }
   .search__input:focus {
     outline: none;
@@ -172,15 +172,15 @@ const { total } = Astro.props;
   .search__clear {
     flex: none;
     padding: 0.25rem 0.5rem;
-    border: 1px solid rgba(77, 77, 143, 0.55);
+    border: 1px solid var(--color-line);
     border-radius: 2px;
     background: transparent;
-    color: var(--color-film-dim);
+    color: var(--color-fg-dim);
     cursor: pointer;
   }
   .search__clear:hover {
-    color: var(--color-film);
-    border-color: var(--color-gold);
+    color: var(--color-fg);
+    border-color: var(--color-accent);
   }
 
   /* Caption rather than body, and tight to the field: it appears inside the
@@ -188,11 +188,11 @@ const { total } = Astro.props;
   .search__empty {
     margin: 0.5rem 0 0;
     max-width: 60ch;
-    color: var(--color-film-dim);
+    color: var(--color-fg-dim);
     font-size: var(--text-caption);
   }
   .search__empty a {
-    color: var(--color-gold);
+    color: var(--color-accent);
   }
 
   @media (prefers-reduced-motion: reduce) {

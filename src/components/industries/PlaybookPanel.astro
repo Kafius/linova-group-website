@@ -76,49 +76,42 @@ const money = (value: number) => `$${value.toLocaleString('en-CA')}`;
 {playbooks.length > 0 && (
   <section
     id="packages"
-    class="border-t border-grid/30"
+    class="border-t border-line"
     style={`--vx: ${accent}`}
     aria-labelledby="packages-h"
   >
     <div class="mx-auto max-w-[1200px] px-6 py-20">
       <div class="flex items-baseline justify-between gap-4">
-        <h2 id="packages-h" class="font-display text-title text-film">The package</h2>
-        <span class="label-caps hidden shrink-0 sm:block" style="color: var(--vx)">
-          {playbooks.length} {playbooks.length === 1 ? 'playbook' : 'playbooks'}
-        </span>
+        <h2 id="packages-h" class="text-title">The package</h2>
       </div>
-      <hr class="rule-gold mt-3" />
 
       {live.map((playbook) => (
         <article class="mt-12">
           {/* ── Header ─────────────────────────────────────────────── */}
           <header>
-            <p class="label-caps" style="color: var(--vx)">{playbook.packageTier}</p>
-            <h3 class="mt-3 font-display text-heading text-film">{playbook.name}</h3>
-            <ul class="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
+            <p class="label-caps" style="color: var(--color-accent)">{playbook.packageTier}</p>
+            <h3 class="mt-3 font-display text-heading text-fg">{playbook.name}</h3>
+            <ul class="m-0 mt-4 types list-none p-0">
               {playbook.businessTypes.map((type) => (
-                <li class="rounded-chip border border-grid/50 px-2.5 py-1 text-caption text-film-dim">
-                  {type}
-                </li>
+                <li class="type">{type}</li>
               ))}
             </ul>
           </header>
 
           {/* ── What's included ───────────────────────────────────── */}
           <div class="mt-10">
-            <h4 class="label-caps">what's included</h4>
-            <p class="mt-3 text-caption text-film-dim">
+            <h4 class="m-0 text-heading">What's included</h4>
+            <p class="mt-3 text-caption text-fg-dim">
               {playbook.pageCount} pages, on the {playbook.pricing.maintenancePlan} plan.
             </p>
             {/* Two columns now that this is the only list here — one column of
                 short lines down a 1200px page left most of the width empty. */}
             <ul class="m-0 mt-5 grid list-none gap-4 p-0 md:grid-cols-2 md:gap-x-12">
               {included(playbook).map((feature) => (
-                <li class="grid grid-cols-[1.25rem_1fr] gap-x-3">
-                  <span class="text-body leading-tight" style="color: var(--vx)" aria-hidden="true">+</span>
+                <li>
                   <div>
-                    <p class="m-0 text-body font-medium text-film">{feature.label}</p>
-                    <p class="m-0 mt-1 max-w-[46ch] text-caption text-film-dim">{feature.included}</p>
+                    <p class="m-0 text-body font-semibold text-fg">{feature.label}</p>
+                    <p class="m-0 mt-1 max-w-[46ch] text-caption text-fg-dim">{feature.included}</p>
                   </div>
                 </li>
               ))}
@@ -127,35 +120,35 @@ const money = (value: number) => `$${value.toLocaleString('en-CA')}`;
 
           {/* ── Pricing, behind the flag ───────────────────────────── */}
           <div class="mt-12">
-            <h4 class="label-caps">pricing</h4>
+            <h4 class="m-0 text-heading">Pricing</h4>
             {SHOW_PRICING ? (
               <div class="mt-5">
-                <dl class="m-0 grid gap-px border border-grid/40 bg-grid/40 sm:grid-cols-2 lg:grid-cols-4">
-                  <div class="bg-navy p-5">
-                    <dt class="m-0 text-caption text-film-dim">Build</dt>
-                    <dd class="m-0 mt-1 font-display text-heading text-film">{money(playbook.pricing.build)}</dd>
+                <dl class="m-0 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+                  <div class="bg-ground p-5">
+                    <dt class="m-0 text-caption text-fg-dim">Build</dt>
+                    <dd class="m-0 mt-1 font-display text-heading text-fg">{money(playbook.pricing.build)}</dd>
                   </div>
-                  <div class="bg-navy p-5">
-                    <dt class="m-0 text-caption text-film-dim">{playbook.pricing.maintenancePlan}</dt>
-                    <dd class="m-0 mt-1 font-display text-heading text-film">{money(playbook.pricing.maintenanceMonthly)}<span class="text-caption text-film-dim">/mo</span></dd>
+                  <div class="bg-ground p-5">
+                    <dt class="m-0 text-caption text-fg-dim">{playbook.pricing.maintenancePlan}</dt>
+                    <dd class="m-0 mt-1 font-display text-heading text-fg">{money(playbook.pricing.maintenanceMonthly)}<span class="text-caption text-fg-dim">/mo</span></dd>
                   </div>
-                  <div class="bg-navy p-5">
-                    <dt class="m-0 text-caption text-film-dim">Social</dt>
-                    <dd class="m-0 mt-1 font-display text-heading text-film">{money(playbook.pricing.socialMonthly)}<span class="text-caption text-film-dim">/mo</span></dd>
+                  <div class="bg-ground p-5">
+                    <dt class="m-0 text-caption text-fg-dim">Social</dt>
+                    <dd class="m-0 mt-1 font-display text-heading text-fg">{money(playbook.pricing.socialMonthly)}<span class="text-caption text-fg-dim">/mo</span></dd>
                   </div>
-                  <div class="bg-navy p-5">
-                    <dt class="m-0 text-caption text-film-dim">SEO</dt>
-                    <dd class="m-0 mt-1 font-display text-heading text-film">{money(playbook.pricing.seoMonthly)}<span class="text-caption text-film-dim">/mo</span></dd>
+                  <div class="bg-ground p-5">
+                    <dt class="m-0 text-caption text-fg-dim">SEO</dt>
+                    <dd class="m-0 mt-1 font-display text-heading text-fg">{money(playbook.pricing.seoMonthly)}<span class="text-caption text-fg-dim">/mo</span></dd>
                   </div>
                 </dl>
-                <p class="mt-5 text-body text-film-dim">
-                  <span class="text-film">{money(playbook.pricing.totalMonthly)}/month</span> all in, and
-                  <span class="text-film"> {money(playbook.pricing.yearOneValue)}</span> across the first year.
+                <p class="mt-5 text-body text-fg-dim">
+                  <span class="text-fg">{money(playbook.pricing.totalMonthly)}/month</span> all in, and
+                  <span class="text-fg"> {money(playbook.pricing.yearOneValue)}</span> across the first year.
                 </p>
               </div>
             ) : (
               <div class="mt-5">
-                <p class="max-w-[52ch] text-body text-film-dim">
+                <p class="max-w-[52ch] text-body text-fg-dim">
                   Priced per build, because the page count moves with the menu.
                   Twenty minutes on a call and you get the number.
                 </p>
@@ -165,7 +158,7 @@ const money = (value: number) => `$${value.toLocaleString('en-CA')}`;
                   rel="noopener"
                   data-track="quote_request"
                   data-track-label={playbook.slug}
-                  class="mt-6 inline-block rounded-chip border border-gold px-6 py-3 text-body text-film transition-colors hover:border-redline"
+                  class="mt-6 btn btn--primary"
                 >
                   Request a quote
                 </a>
@@ -174,37 +167,36 @@ const money = (value: number) => `$${value.toLocaleString('en-CA')}`;
           </div>
 
           {/* ── Into the sample site ───────────────────────────────── */}
-          <div class="mt-12 border-t border-grid/30 pt-10">
-            <p class="label-caps">sample site</p>
-            <a
-              href={playbook.demoUrl}
-              data-track="demo_view"
-              data-track-label={playbook.slug}
-              class="mt-4 inline-block font-display text-display text-film no-underline transition-colors hover:text-gold"
-            >
-              View sample site<span class="text-redline">.</span>
-            </a>
-            <p class="mt-4 max-w-[52ch] text-body text-film-dim">
+          <div class="mt-12 border-t border-line pt-10">
+                        <p class="m-0 max-w-[52ch] text-body text-fg-dim">
               A complete site built to exactly this spec — every page, the real
               menu, the ordering slot. Open it on your phone and hold it against
               what you have now.
             </p>
+            <a
+              href={playbook.demoUrl}
+              data-track="demo_view"
+              data-track-label={playbook.slug}
+              class="mt-6 btn btn--quiet"
+            >
+              View the sample site
+            </a>
           </div>
         </article>
       ))}
 
       {/* ── Playbooks whose sample site is not built yet ───────────── */}
       {upcoming.length > 0 && (
-        <div class="mt-16 border-t border-grid/30 pt-10">
-          <p class="label-caps">also written for this trade</p>
+        <div class="mt-16 border-t border-line pt-10">
+          <h3 class="m-0 text-heading">Also written for this trade</h3>
           {/* Bordered per item rather than a gap-filled grid: an odd count
               would otherwise leave a filled phantom cell in the last row. */}
           <ul class="m-0 mt-6 grid list-none gap-4 p-0 sm:grid-cols-2">
             {upcoming.map((playbook: PackagePlaybook) => (
-              <li class="border border-grid/40 p-6">
+              <li class="border border-line p-6">
                 <p class="label-caps opacity-70">{playbook.packageTier}</p>
-                <p class="m-0 mt-2 text-heading text-film-dim">{playbook.name}</p>
-                <p class="m-0 mt-2 max-w-[40ch] text-caption text-film-dim opacity-80">
+                <p class="m-0 mt-2 text-heading text-fg-dim">{playbook.name}</p>
+                <p class="m-0 mt-2 max-w-[40ch] text-caption text-fg-dim opacity-80">
                   {playbook.businessTypes.join(', ')}
                 </p>
                 <p class="m-0 mt-3 text-caption opacity-60">Sample site in progress</p>
@@ -216,3 +208,9 @@ const money = (value: number) => `$${value.toLocaleString('en-CA')}`;
     </div>
   </section>
 )}
+
+<style>
+  .types { color: var(--color-fg-dim); font-size: var(--text-caption); }
+  .type { display: inline; }
+  .type + .type::before { content: ", "; }
+</style>

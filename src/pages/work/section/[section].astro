@@ -43,7 +43,7 @@ interface Props {
 
 const { section, sections, total, studies } = Astro.props;
 const railItems = [
-  { label: 'all', href: '/work', count: total },
+  { label: 'All', href: '/work', count: total },
   ...sections.map((s) => ({ label: s.name, href: s.href, count: s.count, accent: s.accent })),
 ];
 const industry = getIndustry(section.slug);
@@ -62,29 +62,27 @@ const noun = section.count === 1 ? 'study' : 'studies';
     ]),
   ]}
 >
-  <div class="plot-grid">
-    <header class="mx-auto max-w-[1200px] px-6 pb-10 pt-24" style={`--vx: ${section.accent}`}>
+  <div class="">
+    <header class="mx-auto max-w-[1200px] px-6 pb-10 pt-24">
       <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
         <p class="label-caps">
-          <a href="/work" class="text-gold no-underline hover:text-film">work</a>
+          <a href="/work" class="text-accent no-underline hover:text-fg">work</a>
           <span aria-hidden="true"> / </span>
-          <span style="color: var(--color-film-dim)">section</span>
+          <span style="color: var(--color-fg-dim)">section</span>
         </p>
-        <p class="label-caps" style="color: var(--color-film-dim)">
+        <p class="label-caps" style="color: var(--color-fg-dim)">
           {section.count} {noun} of {total}
         </p>
       </div>
-      <h1 class="mt-4 max-w-[16ch] font-display text-display text-film">
-        {/* The section's own accent closes the headline — on a page this
-            saturated in one vertical, a redline full stop just muddies it. */}
-        {section.name}<span style="color: var(--vx)">.</span>
+      <h1 class="m-0 max-w-[16ch] text-display">
+        {section.name}
       </h1>
-      <p class="mt-5 max-w-[52ch] text-body text-film-dim">
+      <p class="mt-5 max-w-[52ch] text-body text-fg-dim">
         Live sites in this trade, newest first.{' '}
         {industry && (
           <a
             href={`/industries/${industry.slug}`}
-            class="text-film underline decoration-1 underline-offset-4 hover:text-gold"
+            class="text-fg underline decoration-1 underline-offset-4 hover:text-accent"
           >
             How we build for {industry.name} →
           </a>
@@ -104,7 +102,7 @@ const noun = section.count === 1 ? 'study' : 'studies';
   </div>
 
   <div class="mx-auto max-w-[1200px] px-6 pb-28">
-    <a href="/work" class="label-caps inline-block py-1.5 normal-case tracking-normal underline decoration-1 underline-offset-4 hover:text-film">
+    <a href="/work" class="label-caps inline-block py-1.5 underline decoration-1 underline-offset-4 hover:text-fg">
       ← every section
     </a>
   </div>

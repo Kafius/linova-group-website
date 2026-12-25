@@ -1,16 +1,16 @@
 ---
-// Site chrome: navy + gold + film only — vertical accents never touch this.
+// Site chrome.
 // The nav's Book link is always on at sm+ (phones reach it through the menu
 // below). It used to hide itself while a page's [data-hero-cta] was on screen
 // — the one-CTA-per-viewport law — but a booking link you have to scroll to
 // find is worse than two of them on one screen.
 import { Image } from 'astro:assets';
-import wordmark from '../../assets/linova-logo-horizontal-white.png';
+import wordmark from '../../assets/linova-logo-horizontal-navy.png';
 import { nav } from '../../data/site';
 ---
 
-<header class="sticky top-0 z-40 bg-navy/90 backdrop-blur-sm">
-  <div class="mx-auto flex max-w-[1200px] items-center justify-between gap-6 px-6 py-4">
+<header class="site-nav sticky top-0 z-40 border-b border-line bg-ground">
+  <div class="mx-auto flex max-w-[1200px] items-center justify-between gap-6 h-[72px] px-6">
     <a href="/" class="flex items-center cursor-pointer">
       {/* Through the image pipeline, not public/: the source is 2370px wide
           and was shipping 191KB to every page for a 176px box. */}
@@ -20,7 +20,7 @@ import { nav } from '../../data/site';
         width={188}
         densities={[1, 2]}
         loading="eager"
-        class="h-11 w-auto"
+        class="h-10 w-auto"
       />
     </a>
 
@@ -30,7 +30,7 @@ import { nav } from '../../data/site';
           <li>
             <a
               href={link.href}
-              class="text-caption text-film-dim transition-colors hover:text-film"
+              class="nav-link" aria-current={Astro.url.pathname.startsWith(link.href) ? 'page' : undefined}
             >
               {link.label}
             </a>
@@ -44,7 +44,7 @@ import { nav } from '../../data/site';
         href={nav.cta.href}
         data-track="book_click"
         data-track-label="nav"
-        class="hidden rounded-chip border border-gold px-4 py-2 text-caption text-film transition-colors hover:border-redline sm:inline-block"
+        class="btn btn--primary btn--sm nav-cta"
       >
         {nav.cta.label}
       </a>
@@ -53,7 +53,7 @@ import { nav } from '../../data/site';
         data-nav-toggle
         aria-expanded="false"
         aria-controls="mobile-nav"
-        class="flex h-10 w-10 items-center justify-center md:hidden"
+        class="-mr-3 flex h-11 w-11 items-center justify-center md:hidden"
         aria-label="Menu"
       >
         <svg width="20" height="14" viewBox="0 0 20 14" fill="none" aria-hidden="true">
@@ -63,17 +63,17 @@ import { nav } from '../../data/site';
     </div>
   </div>
 
-  <div id="mobile-nav" hidden class="border-t border-grid/40 bg-navy px-6 py-6 md:hidden">
-    <ul class="flex flex-col gap-5">
+  <div id="mobile-nav" hidden class="nav-menu md:hidden">
+    <ul class="m-0 flex list-none flex-col p-0">
       {nav.links.map((link) => (
         <li>
-          <a href={link.href} class="font-display text-heading text-film">{link.label}</a>
+          <a href={link.href} class="block border-b border-line py-4 text-heading font-semibold">{link.label}</a>
         </li>
       ))}
       <li>
         <a
           href={nav.cta.href}
-          class="mt-2 inline-block rounded-chip border border-gold px-4 py-2 text-caption text-film"
+          class="btn btn--primary mt-6 w-full"
         >
           {nav.cta.label}
         </a>
@@ -82,13 +82,54 @@ import { nav } from '../../data/site';
   </div>
 </header>
 
+<style>
+  .nav-link {
+    display: block;
+    padding-block: 0.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--color-fg-dim);
+    transition: color 160ms ease;
+  }
+  .nav-link[aria-current='page'] { color: var(--color-fg); }
+  .nav-cta { display: none; }
+  @media (min-width: 640px) { .nav-cta { display: inline-flex; } }
+
+  /* Drops over the page instead of pushing it down. */
+  .nav-menu {
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 0.5rem 1.5rem 1.75rem;
+    background: var(--color-ground);
+    border-bottom: 1px solid var(--color-line);
+    box-shadow: 0 24px 40px -20px rgb(16 16 52 / 0.3);
+    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+  }
+  @starting-style {
+    .nav-menu { opacity: 0; transform: translateY(-6px); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover { color: var(--color-fg); }
+  }
+</style>
+
 <script>
-  // Mobile menu toggle
   const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
   const menu = document.getElementById('mobile-nav');
-  toggle?.addEventListener('click', () => {
-    const open = toggle.getAttribute('aria-expanded') === 'true';
-    toggle.setAttribute('aria-expanded', String(!open));
-    if (menu) menu.hidden = open;
-  });
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+    };
+    toggle.addEventListener('click', () => setOpen(menu.hidden));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!menu.hidden && !(e.target as Element).closest('.site-nav')) setOpen(false);
+    });
+  }
 </script>

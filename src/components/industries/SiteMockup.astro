@@ -60,43 +60,42 @@ const blockKey = (block: MockupBlock, i: number) => `${block.kind}-${i}`;
 >
   <!-- ── Above the frame: the premise, and the device toggle ───────── -->
   <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-    <p class="m-0 max-w-[54ch] text-caption text-film-dim">{mockup.premise}</p>
+    <p class="m-0 max-w-[54ch] text-caption text-fg-dim">{mockup.premise}</p>
 
     <div class="shrink-0" role="group" aria-label="Preview device">
       <button
         type="button"
         data-device="desktop"
         aria-pressed="true"
-        class="device-btn label-caps rounded-chip border border-grid/50 px-3 py-1.5 normal-case tracking-normal"
+        class="device-btn label-caps rounded-chip border border-line px-3 py-1.5"
       >desktop</button>
       <button
         type="button"
         data-device="mobile"
         aria-pressed="false"
-        class="device-btn label-caps ml-2 rounded-chip border border-grid/50 px-3 py-1.5 normal-case tracking-normal"
+        class="device-btn label-caps ml-2 rounded-chip border border-line px-3 py-1.5"
       >mobile</button>
     </div>
   </div>
 
   <!-- ── The frame ─────────────────────────────────────────────────── -->
-  <div class="mockup-frame relative border border-grid/40" data-view="desktop">
+  <div class="mockup-frame relative border border-line" data-view="desktop">
     <!-- chrome -->
-    <div class="flex items-center gap-3 bg-ink px-4 py-2.5">
+    <div class="flex items-center gap-3 bg-ground-soft px-4 py-2.5">
       <span class="flex shrink-0 gap-1.5" aria-hidden="true">
-        <i class="h-2.5 w-2.5 rounded-full bg-grid/60"></i>
-        <i class="h-2.5 w-2.5 rounded-full bg-grid/60"></i>
-        <i class="h-2.5 w-2.5 rounded-full bg-grid/60"></i>
+        <i class="h-2.5 w-2.5 rounded-full bg-line"></i>
+        <i class="h-2.5 w-2.5 rounded-full bg-line"></i>
+        <i class="h-2.5 w-2.5 rounded-full bg-line"></i>
       </span>
-      <span class="label-caps truncate normal-case tracking-normal">{mockup.url}</span>
-      <span class="label-caps ml-auto hidden shrink-0 rounded-chip border border-grid/50 px-2 py-0.5 sm:block">
+      <span class="label-caps truncate">{mockup.url}</span>
+      <span class="label-caps ml-auto hidden shrink-0 rounded-chip border border-line px-2 py-0.5 sm:block">
         concept
       </span>
     </div>
-    <hr class="rule-gold m-0" />
 
     <!-- page tabs — the old mockup's clickable nav, pulled out of the
          fiction and into our own register so it reads as a control -->
-    <div class="flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-grid/40 bg-ink px-3 py-2" role="tablist" aria-label={`${mockup.business} pages`}>
+    <div class="flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-line bg-ground-soft px-3 py-2" role="tablist" aria-label={`${mockup.business} pages`}>
       {mockup.pages.map((page, i) => (
         <button
           type="button"
@@ -106,10 +105,10 @@ const blockKey = (block: MockupBlock, i: number) => `${block.kind}-${i}`;
           aria-selected={i === 0 ? 'true' : 'false'}
           tabindex={i === 0 ? 0 : -1}
           data-tab={page.id}
-          class="page-tab label-caps rounded-chip px-3 py-1.5 normal-case tracking-normal"
+          class="page-tab label-caps rounded-chip px-3 py-1.5"
         >{page.label}</button>
       ))}
-      <span class="label-caps ml-auto hidden pr-1 normal-case tracking-normal text-film-dim/60 md:block" aria-hidden="true">
+      <span class="label-caps ml-auto hidden pr-1 text-fg-dim md:block" aria-hidden="true">
         click through it
       </span>
     </div>
@@ -299,13 +298,13 @@ const blockKey = (block: MockupBlock, i: number) => `${block.kind}-${i}`;
          the bottom corner — every mockup nav carries a right-aligned CTA, so
          a top-right stamp lands on a button and reads as a render bug. -->
     <span
-      class="pointer-events-none absolute bottom-4 right-4 rotate-6 border-2 bg-ink px-2 py-0.5 font-label text-[0.7rem] font-medium uppercase tracking-[0.12em]"
-      style="border-color: var(--color-redline); color: var(--color-redline)"
+      class="pointer-events-none absolute bottom-4 right-4 border-2 bg-ground-soft px-2 py-0.5 font-label text-[0.7rem] font-medium"
+      style="border-color: var(--color-fg); color: var(--color-fg)"
       aria-hidden="true"
-    >concept</span>
+    >Concept</span>
   </div>
 
-  <p class="label-caps mt-3 normal-case tracking-normal text-film-dim/60">
+  <p class="label-caps mt-3 text-fg-dim">
     {mockup.business} — spec work, built by Linova. Not a client.
   </p>
 </div>
@@ -319,13 +318,13 @@ const blockKey = (block: MockupBlock, i: number) => `${block.kind}-${i}`;
   }
   .page-tab {
     border: 1px solid transparent;
-    color: var(--color-film-dim);
+    color: var(--color-fg-dim);
   }
   .page-tab:hover {
-    color: var(--color-film);
+    color: var(--color-fg);
   }
   .device-btn:hover {
-    color: var(--color-film);
+    color: var(--color-fg);
   }
 
   /* ── The frame ─────────────────────────────────────────────────── */
@@ -334,7 +333,7 @@ const blockKey = (block: MockupBlock, i: number) => `${block.kind}-${i}`;
     overflow-y: auto;
     overflow-x: hidden;
     /* ink, so the gutter beside a phone-width stage reads as off-screen */
-    background: var(--color-ink);
+    background: var(--color-ground-soft);
   }
   @media (min-width: 640px) {
     .mockup-viewport {
@@ -345,7 +344,7 @@ const blockKey = (block: MockupBlock, i: number) => `${block.kind}-${i}`;
      short page (a bare contact form) doesn't leave our ink showing under
      it as if the mockup had run out. */
   .mockup-stage {
-    transition: max-width 0.35s var(--ease-plot);
+    transition: max-width 0.35s var(--ease-out);
     max-width: none;
     min-height: 100%;
     margin: 0 auto;
@@ -355,8 +354,8 @@ const blockKey = (block: MockupBlock, i: number) => `${block.kind}-${i}`;
      point, so nothing here hides content, it just narrows the stage. */
   .mockup-frame[data-view='mobile'] .mockup-stage {
     max-width: 380px;
-    border-left: 1px solid color-mix(in srgb, var(--color-grid) 40%, transparent);
-    border-right: 1px solid color-mix(in srgb, var(--color-grid) 40%, transparent);
+    border-left: 1px solid var(--color-line);
+    border-right: 1px solid var(--color-line);
   }
   @media (prefers-reduced-motion: reduce) {
     .mockup-stage {
@@ -409,8 +408,7 @@ const blockKey = (block: MockupBlock, i: number) => `${block.kind}-${i}`;
     margin: 0;
     font-size: 10.5px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
+        letter-spacing: 0.16em;
   }
   .mk-title {
     margin: 12px 0 0;
@@ -573,8 +571,7 @@ const blockKey = (block: MockupBlock, i: number) => `${block.kind}-${i}`;
   .mk-fieldlabel {
     display: block;
     font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
+        letter-spacing: 0.12em;
   }
   .mk-fieldvalue {
     display: block;
@@ -618,8 +615,7 @@ const blockKey = (block: MockupBlock, i: number) => `${block.kind}-${i}`;
     padding: 7px 16px;
     font-size: 11px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
+        letter-spacing: 0.14em;
   }
   .mk-bandcta {
     text-decoration: underline;

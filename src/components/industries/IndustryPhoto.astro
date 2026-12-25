@@ -15,6 +15,7 @@
 // promotes them just before a slide is shown.
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import { embeddableDemosFor } from '../../data/playbooks';
 
 interface Props {
   slug: string;
@@ -54,14 +55,24 @@ const photos = import.meta.glob<{ default: ImageMetadata }>(
 const match = Object.entries(photos).find(
   ([path]) => path.split('/').pop()?.replace(/\.[^.]+$/, '') === slug
 );
-const photo = match?.[1].default;
+
+// No photograph yet: show that trade's sample site rather than printing the
+// art direction on a public page.
+const shots = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/assets/demos/screenshots/*.jpg',
+  { eager: true }
+);
+const demo = embeddableDemosFor(slug)[0];
+const shot = match || !demo ? undefined : shots[`/src/assets/demos/screenshots/${demo.slug}.jpg`]?.default;
+const photo = match?.[1].default ?? shot;
+const altText = shot ? `Sample ${name.toLowerCase()} website` : alt;
 
 const rendered = photo
   ? await getImage({ src: photo, widths, sizes, format: 'webp' })
   : null;
 ---
 
-<figure class:list={['industry-photo relative m-0 overflow-hidden rounded-[3px]', className]}>
+<figure class:list={['industry-photo relative m-0 overflow-hidden ', className]}>
   {rendered ? (
     <img
       src={defer ? undefined : rendered.src}
@@ -71,7 +82,7 @@ const rendered = photo
       sizes={sizes}
       width={rendered.attributes.width}
       height={rendered.attributes.height}
-      alt={alt}
+      alt={altText}
       loading={eager ? 'eager' : 'lazy'}
       fetchpriority={eager ? 'high' : 'low'}
       decoding={eager ? 'auto' : 'async'}
@@ -84,7 +95,7 @@ const rendered = photo
         <span class="label-caps opacity-70">photo</span>
       </div>
 
-      <p class="m-0 max-w-[34ch] text-caption normal-case leading-relaxed text-film-dim">
+      <p class="m-0 max-w-[34ch] text-caption normal-case leading-relaxed text-fg-dim">
         {subject}
       </p>
 

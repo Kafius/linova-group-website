@@ -3,6 +3,7 @@
 // rail, one lead story, then the rest newest-first. Content is Sanity at
 // build time, seeds until the project has documents (see lib/caseStudies).
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CloseBand from '../../components/shell/CloseBand.astro';
 import SectionRail from '../../components/shell/SectionRail.astro';
 import StoryGrid from '../../components/work/StoryGrid.astro';
 import { fetchCaseStudies, workSections } from '../../lib/caseStudies';
@@ -12,7 +13,7 @@ const studies = await fetchCaseStudies();
 const sections = workSections(studies);
 
 const railItems = [
-  { label: 'all', href: '/work', count: studies.length },
+  { label: 'All', href: '/work', count: studies.length },
   ...sections.map((s) => ({ label: s.name, href: s.href, count: s.count, accent: s.accent })),
 ];
 
@@ -39,15 +40,12 @@ const latestDate = latest
     ),
   ]}
 >
-  <div class="plot-grid">
+  <div class="">
     <header class="mx-auto max-w-[1200px] px-6 pb-10 pt-24">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-        <p class="label-caps">selected work</p>
-      </div>
-      <h1 class="mt-4 max-w-[16ch] font-display text-display text-film">
+      <h1 class="m-0 max-w-[16ch] text-display">
         The receipts.
       </h1>
-      <p class="mt-5 max-w-[52ch] text-body text-film-dim">
+      <p class="mt-5 max-w-[52ch] text-body text-fg-dim">
         Every study is a live site with real customers on it. Open one on your
         phone — speed is the first thing we'd check.
       </p>
@@ -59,4 +57,6 @@ const latestDate = latest
   <div class="mx-auto max-w-[1200px] px-6 pb-28 pt-12">
     <StoryGrid studies={studies} />
   </div>
+
+  <CloseBand track="work" />
 </BaseLayout>

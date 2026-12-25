@@ -75,13 +75,13 @@ const framed = await Promise.all(
     {/* ── Package switcher, only once a vertical has more than one ──── */}
     {many && (
       <div class="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Sample site">
-        <span class="label-caps mr-1 shrink-0">package</span>
+        <span class="label-caps mr-1 shrink-0">Package</span>
         {playbooks.map((playbook, i) => (
           <button
             type="button"
             data-pb={playbook.slug}
             aria-pressed={i === 0 ? 'true' : 'false'}
-            class="pb-btn label-caps rounded-chip border border-grid/50 px-3 py-1.5 normal-case tracking-normal"
+            class="pb-btn label-caps rounded-chip border border-line px-3 py-1.5"
           >{playbook.name}</button>
         ))}
       </div>
@@ -91,33 +91,32 @@ const framed = await Promise.all(
       <!-- ── Left, top: what this build is for ─────────────────────────── -->
       <div class="embed-copy">
         {playbooks.map((playbook, i) => (
-          <p class="m-0 text-body text-film-dim" data-pb-premise={playbook.slug} hidden={i !== 0}>
+          <p class="m-0 text-body text-fg-dim" data-pb-premise={playbook.slug} hidden={i !== 0}>
             {playbook.demo.premise}
           </p>
         ))}
       </div>
 
       <!-- ── Right: the frame ──────────────────────────────────────────── -->
-      <div class="embed-frame mockup-frame relative border border-grid/40">
+      <div class="embed-frame mockup-frame relative border border-line">
         <!-- chrome -->
-        <div class="flex items-center gap-3 bg-ink px-4 py-2.5">
+        <div class="flex items-center gap-3 bg-ground-soft px-4 py-2.5">
           <span class="flex shrink-0 gap-1.5" aria-hidden="true">
-            <i class="h-2.5 w-2.5 rounded-full bg-grid/60"></i>
-            <i class="h-2.5 w-2.5 rounded-full bg-grid/60"></i>
-            <i class="h-2.5 w-2.5 rounded-full bg-grid/60"></i>
+            <i class="h-2.5 w-2.5 rounded-full bg-line"></i>
+            <i class="h-2.5 w-2.5 rounded-full bg-line"></i>
+            <i class="h-2.5 w-2.5 rounded-full bg-line"></i>
           </span>
           {playbooks.map((playbook, i) => (
             <span
-              class="label-caps truncate normal-case tracking-normal"
+              class="label-caps truncate"
               data-pb-url={playbook.slug}
               hidden={i !== 0}
             >{playbook.demo.displayUrl}</span>
           ))}
-          <span class="label-caps ml-auto hidden shrink-0 rounded-chip border border-grid/50 px-2 py-0.5 sm:block">
-            sample site
+          <span class="label-caps ml-auto hidden shrink-0 rounded-chip border border-line px-2 py-0.5 sm:block">
+            Sample site
           </span>
         </div>
-        <hr class="rule-gold m-0" />
 
         <!-- the still -->
         {framed.map(({ playbook, image }, i) => (
@@ -157,7 +156,7 @@ const framed = await Promise.all(
             >
               <span class="embed-cta__main">Open the live sample site</span>
               <span class="embed-cta__sub">
-                {playbook.demo.displayUrl} — the real build, at the size a customer sees it
+                {playbook.demo.displayUrl}
               </span>
               <span class="embed-cta__arrow" aria-hidden="true">→</span>
             </a>
@@ -196,7 +195,7 @@ const framed = await Promise.all(
 
 <style>
   .embed-root {
-    --mk-accent: var(--color-gold);
+    --mk-accent: var(--color-accent);
   }
 
   /* ── Two columns from 900px: the copy and the way in on the left, the
@@ -237,8 +236,8 @@ const framed = await Promise.all(
   /* The frame keeps the mockup's chrome; only what sits under it changed. */
   .mockup-frame {
     overflow: hidden;
-    border-radius: 2px;
-    background: var(--color-ink);
+    border-radius: var(--radius-chip);
+    background: var(--color-ground-soft);
   }
 
   .embed-shot {
@@ -247,7 +246,7 @@ const framed = await Promise.all(
     height: auto;
     /* The still is a photograph of a document, so it gets a hairline rather
        than sitting flush against the chrome. */
-    border-top: 1px solid color-mix(in srgb, var(--color-grid) 40%, transparent);
+    border-top: 1px solid var(--color-line);
   }
 
   .embed-shot-missing {
@@ -257,8 +256,8 @@ const framed = await Promise.all(
     aspect-ratio: 16 / 10;
     padding: 2rem;
     text-align: center;
-    color: var(--color-film-dim);
-    border-top: 1px dashed color-mix(in srgb, var(--color-grid) 60%, transparent);
+    color: var(--color-fg-dim);
+    border-top: 1px dashed var(--color-line);
   }
 
   /* ── The invitation ─────────────────────────────────────────────────
@@ -271,35 +270,33 @@ const framed = await Promise.all(
     gap: 0.35rem 1.5rem;
     width: 100%;
     padding: 1.35rem 1.6rem;
-    border: 1px solid var(--color-gold);
-    border-radius: 2px;
-    background: color-mix(in srgb, var(--mk-accent) 7%, transparent);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-chip);
     text-decoration: none;
     transition: border-color 0.2s ease, background-color 0.2s ease;
   }
   .embed-cta:hover,
   .embed-cta:focus-visible {
-    border-color: var(--color-redline);
-    background: color-mix(in srgb, var(--mk-accent) 12%, transparent);
+    border-color: var(--color-fg);
   }
   .embed-cta__main {
     grid-column: 1;
     font-family: var(--font-display);
     font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
     line-height: 1.15;
-    color: var(--color-film);
+    color: var(--color-fg);
   }
   .embed-cta__sub {
     grid-column: 1;
     font-size: var(--text-caption);
-    color: var(--color-film-dim);
+    color: var(--color-fg-dim);
   }
   .embed-cta__arrow {
     grid-column: 2;
     grid-row: 1 / span 2;
     font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
     line-height: 1;
-    color: var(--color-gold);
+    color: var(--color-accent);
     transition: transform 0.2s ease;
   }
   .embed-cta:hover .embed-cta__arrow {
@@ -316,14 +313,14 @@ const framed = await Promise.all(
 
   /* ── Package switcher ───────────────────────────────────────────── */
   .pb-btn {
-    color: var(--color-film-dim);
+    color: var(--color-fg-dim);
     transition: border-color 0.2s ease, color 0.2s ease;
   }
   .pb-btn:hover {
-    color: var(--color-film);
+    color: var(--color-fg);
   }
   .pb-btn[aria-pressed='true'] {
-    border-color: var(--mk-accent);
-    color: var(--color-film);
+    border-color: var(--color-fg);
+    color: var(--color-fg);
   }
 </style>
