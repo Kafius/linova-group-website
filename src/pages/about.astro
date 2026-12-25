@@ -12,20 +12,19 @@ import { breadcrumbs } from '../lib/jsonld';
   description="Computer science, then cold calls, then a system: why Linova builds machine-fast and markets human-real. By Dennis De Leon, founder."
   jsonLd={[breadcrumbs([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }])]}
 >
-  <div class="about bg-film text-navy" data-ground="film">
+  <div class="about bg-ground text-fg">
     <!-- the one scroll device: a reading-progress hairline -->
-    <div class="progress-track fixed inset-x-0 top-0 z-50 h-px bg-navy/10">
+    <div class="progress-track fixed inset-x-0 top-0 z-50 h-px bg-line">
       <div class="progress-fill h-full w-full origin-left scale-x-0 bg-gold" data-progress></div>
     </div>
 
-    <article class="mx-auto max-w-[680px] px-6 pb-28 pt-24">
+    <article class="mx-auto max-w-[760px] px-6 pb-28 pt-24">
       <header>
-        <p class="label-caps !text-gold-deep">about · the linova group</p>
-        <h1 class="mt-6 font-display text-title leading-[1.08]">
+        <h1 class="m-0 text-display">
           Bridging the gap between AI and the industries that matter.
         </h1>
-        <p class="label-caps mt-8 normal-case tracking-normal !text-gold-deep">
-          Dennis De Leon · founder
+        <p class="label-caps mt-8 text-accent">
+          Dennis De Leon, founder
         </p>
       </header>
 
@@ -33,7 +32,7 @@ import { breadcrumbs } from '../lib/jsonld';
         <p>
           I started my journey in computer science learning the fundamentals of
           software development and in that journey I started to see the leaps
-          and bounds artifical intelligence was making in the world. Software 
+          and bounds artificial intelligence was making in the world. Software 
           engineers were building faster and more complex AI tools but without
           the ability to implement, those tools are useless to common business. 
         </p>
@@ -76,14 +75,14 @@ import { breadcrumbs } from '../lib/jsonld';
 
         <p>
           That's half the company. Here's the other half, and I'm going to
-          say it plainly because most people in my position won't:
-          <strong class="font-medium">AI cannot do marketing.</strong>
+          say it plainly because most people in my position won't:{' '}
+          <strong class="font-medium">AI cannot do marketing.</strong>{' '}
           It can compress a build. It cannot read a neighbourhood. It can't
           feel out a brand's voice, or know why one Reel lands and the next
           one dies, or understand what a Filipino restaurant means to its
           community in a way that shows up in the caption. Marketing runs on
           judgment, cultural read, and taste — and those come from   
-          <span class="marker-u"> people</span>.
+          people.
         </p>
 
         <p>
@@ -92,14 +91,14 @@ import { breadcrumbs } from '../lib/jsonld';
           where humans are genuinely better: the strategy, the words, the
           taste. Neither half pretending to be the other. If that sounds like
           the third door you've been looking for,{' '}
-          <a href="/book" class="text-navy underline decoration-gold decoration-2 underline-offset-4 hover:decoration-redline">book a call</a>
+          <a href="/book" class="underline decoration-gold decoration-2 underline-offset-4 hover:decoration-fg">book a call</a>{' '}
           — it's twenty minutes, and I'm the one who picks up.
         </p>
       </div>
 
-      <footer class="mt-16 border-t border-navy/15 pt-8">
-        <p class="m-0 font-display text-heading font-normal">— Dennis De Leon</p>
-        <p class="label-caps mt-2 normal-case tracking-normal !text-gold-deep">
+      <footer class="mt-16 border-t border-line pt-8">
+        <p class="m-0 font-display text-heading">— Dennis De Leon</p>
+        <p class="label-caps mt-2 text-accent">
           founder &amp; lead developer
         </p>
       </footer>

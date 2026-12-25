@@ -1,116 +1,99 @@
 /* ═══════════════════════════════════════════════════════════════════
-   thelinovagroup.com v2 — "Plotter & Marker" design system
-   The site's only stylesheet, loaded by BaseLayout. The old design's
-   global.css and Layout.astro were removed on 2026-08-31.
+   thelinovagroup.com — marketing-site design system.
+   Loaded by BaseLayout only; the sample sites under /preview/ carry their
+   own faces and styles and never see this file.
+
+   Colours are named for the JOB they do, not for their hue. The page is
+   light by default; put data-ground="dark" on any section and every token
+   below re-points, so the same markup works on brand navy.
    ═══════════════════════════════════════════════════════════════════ */
 
 @import "tailwindcss";
 
-/* ── Self-hosted fonts — latin subsets, display face preloaded in BaseLayout ── */
-/* Display: geometric sans in the same Futura lineage as the LINOVA wordmark. */
+/* One family for the whole site. */
 @font-face {
-  font-family: "Outfit Var";
+  font-family: "Hanken Grotesk Var";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("/fonts/outfit-latin-wght-normal.woff2") format("woff2-variations");
+  src: url("/fonts/hanken-grotesk-latin-var.woff2") format("woff2-variations");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-/* Variable: wght 100–700, wdth 85–100. Condensed width is the "cold" register. */
-@font-face {
-  font-family: "IBM Plex Sans Var";
-  font-style: normal;
-  font-weight: 100 700;
-  font-stretch: 85% 100%;
-  font-display: swap;
-  src: url("/fonts/ibm-plex-sans-latin-wdth-normal.woff2") format("woff2-variations");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-/* IBM Plex Mono used to load here, for the label register. The site now sets
-   that register in the display face instead — two families, not three, and
-   two fewer files on the wire. The demo sites are unaffected: each one
-   declares its own faces in DemoLayout and never loads this stylesheet. */
 
-@theme {
-  /* ── Core palette — see design plan sheet 01 ──────────────────── */
+/* static: scoped component styles read these directly, so all of them have to
+   be emitted whether or not a utility uses them. */
+@theme static {
   --color-*: initial;
-  --color-navy: #242460;      /* dominant ground; the brand carrier          */
-  --color-ink: #0f0f26;       /* deepest ground for inversion; never a text color */
-  --color-film: #eff1f8;      /* drafting film — cool blue-white paper       */
-  --color-grid: #4d4d8f;      /* plotted structure at 8–35% opacity; never text */
-  --color-gold: #c8a05a;      /* the plotter's line — hairlines, numerals, labels */
-  --color-gold-deep: #7d5f29; /* gold's ink on film grounds (5.3:1 on film)  */
-  --color-redline: #ff4e00;   /* the human hand — one per viewport           */
+  --color-ground: #ffffff;
+  --color-ground-soft: #f3f4f9;
+  --color-fg: #1d1d4f;
+  --color-fg-dim: #54557a;       /* 7:1 on white */
+  --color-line: #d8dae7;
+  --color-accent: #7a5a22;       /* the logo's gold, darkened to read on white */
+  --color-danger: #b3261e;
+
+  /* Fixed brand values — these do not flip with the ground. */
+  --color-navy: #242460;
+  --color-navy-deep: #1b1b4d;
+  --color-gold: #c8a05a;
   --color-white: #ffffff;
   --color-transparent: transparent;
   --color-current: currentColor;
 
-  /* Film at rest for secondary text on dark grounds (12.4:1 → ~8:1) */
-  --color-film-dim: rgba(239, 241, 248, 0.72);
-
-  /* ── Vertical accents — display & graphic use on navy only (all ≥4.5:1).
-       Quarantined to industry panels, industry pages, and the hero slot. ── */
-  --color-vx-barbershops: #3ec1e8;  /* Barbicide Cyan  6.7:1 */
-  --color-vx-restaurants: #ff5a4e;  /* Chili Crimson   4.6:1 */
-  --color-vx-contractors: #ffd426;  /* Hi-Vis Yellow   9.8:1 */
-  --color-vx-schools: #a48cff;      /* Belt Purple     5.2:1 */
-  --color-vx-supply: #8fbf4d;       /* Sedum Green     6.5:1 */
-  --color-vx-retail: #f45fad;       /* Label Pink      4.7:1 */
-  --color-vx-transport: #23c9b6;    /* Route Teal      6.8:1 */
-  --color-vx-cleaning: #d6e84f;     /* Citrus Lime    10.4:1 */
-  --color-vx-clinic: #3fe08d;       /* Scrubs Green    8.2:1 */
-  --color-vx-herbal: #6fe05a;       /* Tincture Green  8.3:1 */
-  --color-vx-auto: #ff8b3d;         /* Shop Orange     6.0:1 */
-  --color-vx-carwash: #6b9fff;      /* Rinse Blue      5.4:1 */
-  --color-vx-tailoring: #e8c49a;    /* Tailor's Chalk  8.6:1 */
-  --color-vx-venue: #e87fff;        /* Stage Violet    6.0:1 */
-
-  /* ── Type ─────────────────────────────────────────────────────── */
   --font-*: initial;
-  --font-display: "Outfit Var", "Century Gothic", "Segoe UI", system-ui, sans-serif;
-  --font-sans: "IBM Plex Sans Var", "Segoe UI", Roboto, system-ui, sans-serif;
-  /* The label register — small uppercase, letterspaced, tabular numerals.
-     It is the display face, not a separate one; named for the job it does
-     rather than for a family, since it no longer has one of its own. It was
-     called after the monospace family until the site went to two families —
-     a name that would now be a lie, and would have gone on generating a
-     Tailwind `font-mono` utility rendering in a proportional face. */
-  --font-label: "Outfit Var", "Century Gothic", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk Var", "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-label: var(--font-sans);
 
-  /* Scale — display clamps past 8rem on desktop; body stays disciplined */
   --text-*: initial;
-  --text-display-xl: clamp(3rem, 1.45rem + 8.1vw, 9rem);
-  --text-display-xl--line-height: 0.9;
+  --text-display-xl: clamp(2.5rem, 1.7rem + 3.1vw, 4.25rem);
+  --text-display-xl--line-height: 1.04;
   --text-display-xl--letter-spacing: -0.035em;
-  --text-display: clamp(2.15rem, 1.25rem + 4.6vw, 5.9rem);
-  --text-display--line-height: 0.96;
+  --text-display: clamp(2.25rem, 1.6rem + 2.8vw, 3.9rem);
+  --text-display--line-height: 1.05;
   --text-display--letter-spacing: -0.03em;
-  --text-title: clamp(1.7rem, 1.3rem + 1.9vw, 3.1rem);
-  --text-title--line-height: 1.08;
-  --text-title--letter-spacing: -0.02em;
-  --text-heading: clamp(1.3rem, 1.12rem + 0.8vw, 1.9rem);
-  --text-heading--line-height: 1.22;
+  --text-title: clamp(1.75rem, 1.4rem + 1.5vw, 2.6rem);
+  --text-title--line-height: 1.12;
+  --text-title--letter-spacing: -0.022em;
+  --text-heading: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem);
+  --text-heading--line-height: 1.28;
   --text-heading--letter-spacing: -0.012em;
-  --text-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
-  --text-body--line-height: 1.65;
-  --text-caption: 0.875rem;
-  --text-caption--line-height: 1.5;
-  --text-label: 0.75rem;
-  --text-label--line-height: 1.4;
-  --text-label--letter-spacing: 0.08em;
+  --text-body: clamp(1.0625rem, 1.03rem + 0.14vw, 1.125rem);
+  --text-body--line-height: 1.6;
+  --text-caption: 0.9375rem;
+  --text-caption--line-height: 1.55;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.45;
+  --text-label--letter-spacing: 0;
 
-  /* ── Motion durations (motion lib reads these) ────────────────── */
-  --ease-plot: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   --radius-*: initial;
-  --radius-chip: 4px; /* drafting film, not newsprint — chips/CTAs carry 4px */
+  --radius-chip: 6px;
+  --radius-frame: 10px;
+}
+
+[data-ground="dark"] {
+  --color-ground: #242460;
+  --color-ground-soft: #1b1b4d;
+  --color-fg: #ffffff;
+  --color-fg-dim: #c6c8e2;       /* 8:1 on navy */
+  --color-line: #45467f;
+  --color-accent: #d9b678;
+  --color-danger: #ffb4ab;
+  background-color: var(--color-ground);
+  color: var(--color-fg);
 }
 
 /* ═══ Base ═══════════════════════════════════════════════════════ */
 
+html {
+  scroll-padding-top: 96px;
+}
 body {
-  background: var(--color-navy);
-  color: var(--color-film);
+  background: var(--color-ground);
+  color: var(--color-fg);
   font-family: var(--font-sans);
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
@@ -118,89 +101,129 @@ body {
 }
 
 ::selection {
-  background: var(--color-redline);
-  color: var(--color-navy);
+  background: var(--color-navy);
+  color: #fff;
+}
+[data-ground="dark"] ::selection {
+  background: var(--color-gold);
+  color: var(--color-navy-deep);
 }
 
-/* Accessible focus — film ring on dark grounds, navy ring on film grounds */
 :where(a, button, [role="button"], [tabindex], input, select, textarea, summary):focus-visible {
-  outline: 2px solid var(--color-film);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-fg);
+  outline-offset: 3px;
   border-radius: var(--radius-chip);
 }
-[data-ground="film"] :where(a, button, [role="button"], [tabindex], input, select, textarea, summary):focus-visible {
-  outline-color: var(--color-navy);
-}
 
-/* ═══ Registers (utility classes shared across sections) ═════════ */
+/* text-wrap-STYLE, not the text-wrap shorthand: the shorthand also resets the
+   wrap mode, which silently overrides any inherited white-space: nowrap (it
+   was folding the section rail onto two lines). */
+p, li, blockquote { text-wrap-style: pretty; }
 
-/* The gold register: small uppercase labels with tabular numerals. Set in the
-   display face — it was IBM Plex Mono until the site went to two families. */
-.label-caps {
-  font-family: var(--font-label);
-  font-size: var(--text-label);
-  line-height: var(--text-label--line-height);
-  letter-spacing: var(--text-label--letter-spacing);
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-gold);
-}
-
-/* Scanning emphasis: a keyword lifted out of dim body copy by contrast and
-   weight — never by colour, which is quarantined to the vertical accents and
-   would carry meaning that a colourblind reader can't see. Applied by
-   src/lib/emphasis.ts, so it must live here rather than in a scoped block:
-   the markup is injected with set:html and carries no scope attribute. */
-.keyword {
-  color: var(--color-film);
-  font-weight: 500;
-}
-
-/* The plotter's line */
-.rule-gold {
-  border: 0;
-  border-top: 1px solid var(--color-gold);
-}
-
-/* The human hand: a marker underline, never a fill behind body text.
-   Colour is a variable so an instance can swap it without a second rule. */
-.marker-u {
-  --marker-ink: var(--color-redline);
-  background-image: linear-gradient(to top, var(--marker-ink) 0.14em, transparent 0.14em);
-  background-position: 0 102%;
-  background-repeat: no-repeat;
-  padding-bottom: 0.05em;
-}
-
-/* Gold marker — the star in the logo samples #caa55e, which --color-gold
-   (#c8a05a) already matches to within a rounding error, so this reuses the
-   token rather than introducing a second near-identical gold. */
-.marker-u--gold {
-  --marker-ink: var(--color-gold);
-}
-
-/* Plotted grid ground (Grid Blue @ ~10%) */
-.plot-grid {
-  background-image: radial-gradient(rgba(77, 77, 143, 0.28) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-/* The cold register: condensed body for data-dense machine contexts */
-.register-cold {
-  font-stretch: 88%;
-}
-
-/* Display type never wraps mid-word awkwardly */
 .text-display-xl,
 .text-display,
-.text-title {
-  font-family: var(--font-display);
+.text-title,
+.text-heading {
   font-weight: 600;
-  text-wrap: balance;
+  text-wrap-style: balance;
 }
 
-/* ── website-polish ─────────────────────────────────────────────── */
-p, li, blockquote { text-wrap: pretty; }
+/* ═══ Shared pieces ══════════════════════════════════════════════ */
+
+/* Small supporting text: breadcrumbs, field labels, metadata. Sentence case. */
+.label-caps {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-dim);
+}
+.label-caps::first-letter {
+  text-transform: uppercase;
+}
+
+/* A phrase lifted out of body copy. Injected by src/lib/emphasis.ts through
+   set:html, so it carries no scope attribute and has to live here. */
+.keyword {
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.7rem 1.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-chip);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease;
+}
+.btn--sm {
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.9375rem;
+}
+.btn--primary {
+  background: var(--color-navy);
+  color: #fff;
+}
+.btn--quiet {
+  border-color: color-mix(in srgb, var(--color-fg) 32%, var(--color-ground));
+  color: var(--color-fg);
+}
+[data-ground="dark"] .btn--primary {
+  background: var(--color-gold);
+  color: #17173f;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+
+.text-link {
+  color: var(--color-fg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 160ms ease;
+}
+
+.field {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #8d8fae;     /* 3:1 on white — the box has to be visible */
+  border-radius: var(--radius-chip);
+  background: #fff;
+  color: #1d1d4f;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.4;
+  transition: border-color 160ms ease;
+}
+.field:focus-visible {
+  border-color: var(--color-navy);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover { background: #33337d; }
+  [data-ground="dark"] .btn--primary:hover { background: #d9b678; }
+  .btn--quiet:hover {
+    border-color: var(--color-fg);
+    background: var(--color-ground-soft);
+  }
+  .text-link:hover { text-decoration-color: var(--color-fg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

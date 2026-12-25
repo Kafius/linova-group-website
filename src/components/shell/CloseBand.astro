@@ -1,0 +1,29 @@
+---
+// The closing invitation, shared by the homepage and every inner page that
+// ends on a booking. Brand navy, so it runs straight into the footer.
+interface Props {
+  heading?: string;
+  text?: string;
+  /** GA4 label for the booking click */
+  track?: string;
+}
+
+const {
+  heading = 'Book a call.',
+  text = "Twenty minutes. Bring what you have, whether that's an old site, an Instagram page or a napkin sketch, and leave with a straight read on what we'd build and what it costs.",
+  track = 'close',
+} = Astro.props;
+---
+
+<section data-ground="dark" aria-labelledby="close-h">
+  <div class="mx-auto grid max-w-[1200px] items-end gap-8 px-6 py-20 lg:grid-cols-[1.4fr_1fr] lg:gap-16 lg:py-28">
+    <div>
+      <h2 id="close-h" class="m-0 text-display">{heading}</h2>
+      <p class="mt-5 max-w-[54ch] text-body text-fg-dim">{text}</p>
+    </div>
+    <div class="flex flex-wrap gap-3 lg:justify-end">
+      <a href="/book" class="btn btn--primary" data-track="book_click" data-track-label={track}>Book a call</a>
+      <a href="/contact" class="btn btn--quiet">Send a message</a>
+    </div>
+  </div>
+</section>

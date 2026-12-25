@@ -70,7 +70,7 @@ const rendered = photo
   .part-photo {
     aspect-ratio: 16 / 6;
     width: 100%;
-    background: color-mix(in srgb, var(--color-grid) 18%, transparent);
+    background: var(--color-line);
   }
 
   /* Held back a little so the rows stay the loudest thing in the column —
@@ -80,9 +80,9 @@ const rendered = photo
   }
 
   .photo-slot {
-    border: 1px dashed color-mix(in srgb, var(--color-gold) 45%, transparent);
-    background: color-mix(in srgb, var(--color-gold) 5%, transparent);
-    color: var(--color-gold);
+    border: 1px dashed color-mix(in srgb, var(--color-accent) 45%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 5%, transparent);
+    color: var(--color-accent);
   }
   .photo-slot__subject {
     display: -webkit-box;

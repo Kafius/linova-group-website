@@ -1,0 +1,299 @@
+---
+// The opening: what Linova does, the way to start, and the proof directly
+// underneath — real client sites, switchable. The first site is server
+// rendered and never animates in, so it is also the fast path to LCP.
+import { getImage } from 'astro:assets';
+import cherrygrove from '../../assets/work/work-cherrygrove.png';
+import liveroof from '../../assets/work/work-liveroof.png';
+import bikong from '../../assets/work/work-bikong.png';
+import mta from '../../assets/work/work-mta.png';
+
+const sites = [
+  {
+    id: 'cherry-grove',
+    name: 'Cherry Grove Group',
+    trade: 'Landscaping, GTA',
+    shot: cherrygrove,
+    line: 'A portfolio homeowners can filter by trade, with a quote request on every page.',
+    href: '/work/cherry-grove-group',
+    cta: 'Read the case study',
+  },
+  {
+    id: 'liveroof',
+    name: 'LiveRoof Ontario',
+    trade: 'Green roof supply',
+    shot: liveroof,
+    line: '80 projects, technical drawings and specs, organized for architects and estimators.',
+    href: '/work/liveroof-ontario',
+    cta: 'Read the case study',
+  },
+  {
+    id: 'bikong',
+    name: 'Bikong',
+    trade: 'Filipino kitchen, London',
+    shot: bikong,
+    line: 'A one-page restaurant site that puts direct orders ahead of the delivery apps.',
+    href: '/work/bikong',
+    cta: 'Read the case study',
+  },
+  {
+    id: 'mta',
+    name: 'Markham Taekwondo',
+    trade: 'Martial arts school',
+    shot: mta,
+    line: 'Schedule, programs and trial classes for a Markham taekwondo academy.',
+    href: 'https://www.markhamtaekwondo.com',
+    cta: 'Visit the live site',
+  },
+];
+
+const shots = await Promise.all(
+  sites.map((site) =>
+    getImage({
+      src: site.shot,
+      widths: [640, 960, 1424],
+      sizes: '(min-width: 1248px) 1200px, (min-width: 640px) 96vw, 150vw',
+      format: 'webp',
+      quality: 82,
+    }),
+  ),
+);
+---
+
+<section class="hero" aria-labelledby="hero-h">
+  <div class="mx-auto max-w-[1200px] px-6">
+    <div class="hero__head">
+      <h1 id="hero-h" class="m-0 text-display-xl">Websites and marketing, built around your trade.</h1>
+      <div>
+        <p class="m-0 max-w-[44ch] text-body text-fg-dim">
+          Linova designs, builds and markets websites for small and mid-sized
+          businesses across the GTA, Canada and the US.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/book" class="btn btn--primary" data-track="book_click" data-track-label="hero">Book a call</a>
+          <a href="/work" class="btn btn--quiet">See our work</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero__stage" data-stage>
+    <div class="mx-auto max-w-[1200px] px-6">
+      <div class="tabs" role="tablist" aria-label="Client sites">
+        {sites.map((site, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${site.id}`}
+            aria-controls={`panel-${site.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            class="tab"
+          >
+            <span class="tab__name">{site.name}</span>
+            <span class="tab__trade">{site.trade}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="panels">
+        {sites.map((site, i) => (
+          <div
+            role="tabpanel"
+            id={`panel-${site.id}`}
+            aria-labelledby={`tab-${site.id}`}
+            class:list={['panel', i === 0 && 'is-current']}
+            inert={i !== 0}
+          >
+            <img
+              src={i === 0 ? shots[i].src : undefined}
+              srcset={i === 0 ? shots[i].srcSet.attribute : undefined}
+              data-src={i === 0 ? undefined : shots[i].src}
+              data-srcset={i === 0 ? undefined : shots[i].srcSet.attribute}
+              sizes={shots[i].attributes.sizes}
+              width="1424"
+              height="890"
+              alt={`${site.name} homepage`}
+              class="panel__shot"
+              fetchpriority={i === 0 ? 'high' : undefined}
+              decoding={i === 0 ? 'auto' : 'async'}
+            />
+            <div class="panel__note" data-ground="dark">
+              <p class="m-0 max-w-[60ch] text-body text-fg">{site.line}</p>
+              <a
+                href={site.href}
+                class="text-link shrink-0"
+                target={site.href.startsWith('http') ? '_blank' : undefined}
+                rel={site.href.startsWith('http') ? 'noopener' : undefined}
+              >{site.cta}<span class="sr-only">: {site.name}</span></a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero__head {
+    display: grid;
+    gap: 1.75rem;
+    padding-block: clamp(2.75rem, 1.5rem + 4.5vw, 5rem) clamp(2.25rem, 1.5rem + 2.5vw, 3.5rem);
+  }
+  @media (min-width: 1024px) {
+    .hero__head {
+      grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr);
+      gap: 3rem;
+      align-items: end;
+    }
+  }
+
+  /* The screenshot straddles the page and a brand-navy field. */
+  .hero__stage {
+    background: linear-gradient(to bottom, var(--color-ground) 0 15rem, var(--color-navy) 15rem);
+    padding-bottom: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .tab {
+    position: relative;
+    padding: 0.8rem 0 0.85rem;
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+    cursor: pointer;
+    color: var(--color-fg-dim);
+    transition: color 160ms ease;
+  }
+  .tab::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--color-navy);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 320ms var(--ease-out);
+  }
+  .tab[aria-selected='true'] { color: var(--color-fg); }
+  .tab[aria-selected='true']::after { transform: none; }
+  .tab__name {
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .tab__trade {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--color-fg-dim);
+  }
+
+  .panels { display: grid; }
+  .panel {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .panel.is-current { visibility: visible; z-index: 1; }
+  /* the outgoing site stays painted underneath while the new one wipes in */
+  .panel.is-leaving { visibility: visible; }
+  .panel.is-leaving .panel__note { visibility: hidden; }
+
+  .panel__shot {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 6% 0;
+    border-radius: var(--radius-frame);
+    box-shadow: 0 24px 60px -24px rgb(16 16 52 / 0.55);
+  }
+  @media (min-width: 640px) {
+    .panel__shot { aspect-ratio: 1424 / 890; }
+  }
+  .panel__note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding-top: 1.5rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tab:hover { color: var(--color-fg); }
+  }
+</style>
+
+<script>
+  import { prefersReducedMotion } from '../../lib/motion';
+
+  const stage = document.querySelector<HTMLElement>('[data-stage]');
+  if (stage) {
+    const tabs = [...stage.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')!)!);
+    let current = 0;
+    let running: Animation | null = null;
+
+    const load = (i: number): Promise<unknown> => {
+      const img = panels[i].querySelector('img')!;
+      if (img.dataset.src) {
+        img.srcset = img.dataset.srcset ?? '';
+        img.src = img.dataset.src;
+        delete img.dataset.src;
+      }
+      return img.decode().catch(() => undefined);
+    };
+
+    const select = async (next: number, animate: boolean) => {
+      if (next === current) return;
+      const previous = current;
+      current = next;
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === next));
+        tab.tabIndex = i === next ? 0 : -1;
+      });
+
+      await load(next);
+      if (current !== next) return; // another tab was picked while this loaded
+
+      running?.cancel();
+      panels.forEach((panel, i) => {
+        panel.classList.toggle('is-current', i === next);
+        panel.classList.toggle('is-leaving', animate && i === previous);
+        panel.inert = i !== next;
+      });
+      if (!animate) return;
+
+      // Wipe in from the side the chosen tab sits on.
+      const from = next > previous ? 'inset(0 0 0 100% round 10px)' : 'inset(0 100% 0 0 round 10px)';
+      running = panels[next].querySelector('img')!.animate(
+        [{ clipPath: from }, { clipPath: 'inset(0 0 0 0 round 10px)' }],
+        { duration: 520, easing: 'cubic-bezier(0.77, 0, 0.175, 1)' },
+      );
+      running.onfinish = () => panels[previous].classList.remove('is-leaving');
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', (e) => select(i, e.detail > 0 && !prefersReducedMotion()));
+      tab.addEventListener('pointerenter', () => load(i), { once: true });
+      tab.addEventListener('keydown', (e) => {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const n = (to + tabs.length) % tabs.length;
+        tabs[n].focus();
+        select(n, false); // keyboard moves are immediate
+      });
+    });
+  }
+</script>

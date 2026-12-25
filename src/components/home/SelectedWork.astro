@@ -1,0 +1,92 @@
+---
+// Selected case studies. The hero already shows the sites large, so this
+// section is about what was built: the headline, the summary, and what
+// shipped, all read from the same source as /work.
+import { Image } from 'astro:assets';
+import { fetchCaseStudies } from '../../lib/caseStudies';
+
+const studies = (await fetchCaseStudies()).filter((s) => s.featured).slice(0, 3);
+---
+
+<section class="bg-ground-soft" aria-labelledby="work-h">
+  <div class="mx-auto max-w-[1200px] px-6 py-20 lg:py-28">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3">
+      <h2 id="work-h" class="m-0 text-display">What we built, and why.</h2>
+      <a href="/work" class="text-link">All case studies</a>
+    </div>
+
+    <ul class="m-0 mt-12 list-none p-0 lg:mt-16">
+      {studies.map((study) => (
+        <li class="study">
+          <a href={`/work/${study.slug}`} class="study__media" tabindex="-1" aria-hidden="true">
+            {study.image ? (
+              <Image src={study.image} alt="" widths={[480, 800, 1120]} sizes="(min-width: 1024px) 460px, 92vw" class="study__img" loading="lazy" />
+            ) : (study.thumbUrl ?? study.imageUrl) ? (
+              <img src={study.thumbUrl ?? study.imageUrl} alt="" width="1424" height="890" class="study__img" loading="lazy" />
+            ) : null}
+          </a>
+          <div>
+            <p class="m-0 text-caption font-medium text-fg-dim">{study.client}</p>
+            <h3 class="m-0 mt-1 text-title">
+              <a href={`/work/${study.slug}`} class="study__link">{study.title}</a>
+            </h3>
+            <p class="mt-4 max-w-[60ch] text-body text-fg-dim">{study.summary}</p>
+            {study.shipped.length > 0 && (
+              <ul class="study__shipped" aria-label="What shipped">
+                {study.shipped.slice(0, 4).map((item) => <li>{item.what}</li>)}
+              </ul>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .study {
+    display: grid;
+    gap: 1.75rem;
+    padding-block: 2.75rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .study:last-child { padding-bottom: 0; }
+  @media (min-width: 1024px) {
+    .study {
+      grid-template-columns: 460px minmax(0, 1fr);
+      gap: 4rem;
+      align-items: center;
+    }
+  }
+  .study__media {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-frame);
+  }
+  .study__img { display: block; width: 100%; height: auto; }
+  .study__link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    transition: text-decoration-color 160ms ease;
+  }
+  .study__shipped {
+    display: grid;
+    gap: 0.4rem 2rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  @media (min-width: 640px) {
+    .study__shipped { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .study__link:hover,
+    .study__media:hover + div .study__link { text-decoration-color: var(--color-gold); }
+  }
+</style>

@@ -1,0 +1,60 @@
+---
+// What we do: the five service groups, one plain sentence each, linking to
+// the matching section of /services. Slugs come from src/data/services.ts.
+const rows = [
+  { slug: 'web-design-development', name: 'Web design and development', line: 'Sites designed for your trade, built on our own system so they launch quickly and hold up in daily use.' },
+  { slug: 'marketing-strategy-campaigns', name: 'Marketing strategy and campaigns', line: 'Paid social, landing pages and offer testing, planned by people and reported in plain language.' },
+  { slug: 'social-media-content', name: 'Social media and content', line: 'Calendars, Reels, photographs and captions, made and posted by a human team.' },
+  { slug: 'brand-graphic-design', name: 'Brand and graphic design', line: 'Logos, menus, signage and templates that work on a truck door as well as a phone.' },
+  { slug: 'analytics-seo-support', name: 'Analytics, SEO and support', line: 'Tracking tied to booked calls, steady search work, and a developer who still answers.' },
+];
+---
+
+<section class="mx-auto max-w-[1200px] px-6 pb-20 pt-8 lg:pb-28" aria-labelledby="services-h">
+  <div class="grid gap-10 lg:grid-cols-[1fr_1.75fr] lg:gap-16">
+    <div>
+      <h2 id="services-h" class="m-0 text-title">One team for the site and everything that brings people to it.</h2>
+    </div>
+    <ul class="m-0 list-none border-t border-line p-0">
+      {rows.map((row) => (
+        <li>
+          <a href={`/services#${row.slug}`} class="row">
+            <span class="row__name">{row.name}</span>
+            <span class="row__line">{row.line}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .row {
+    display: grid;
+    gap: 0.35rem 2rem;
+    padding-block: 1.4rem;
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-fg);
+    text-decoration: none;
+    transition: border-color 160ms ease;
+  }
+  @media (min-width: 640px) {
+    .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  }
+  .row__name {
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+    transition: text-decoration-color 160ms ease;
+  }
+  .row__line { font-size: 1rem; line-height: 1.55; color: var(--color-fg-dim); }
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover { border-bottom-color: var(--color-fg); }
+    .row:hover .row__name { text-decoration-color: var(--color-gold); }
+  }
+</style>

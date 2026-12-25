@@ -19,41 +19,40 @@ const calendlyUrl = `https://calendly.com/${calendlyEvent}`;
   description="Twenty minutes with the person who builds the sites. Bring what you have; leave with a straight read on what we'd build and what it costs."
   jsonLd={[breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Book a call', path: '/book' }])]}
 >
-  <div class="plot-grid">
-    <header class="mx-auto max-w-[1100px] px-6 pb-10 pt-24">
-      <p class="label-caps">twenty minutes · no pitch deck</p>
-      <h1 class="mt-4 font-display text-display text-film">Book a call</h1>
-      <p class="mt-5 max-w-[54ch] text-body text-film-dim">
+  <div class="">
+    <header class="mx-auto max-w-[1200px] px-6 pb-10 pt-24">
+      <h1 class="m-0 text-display">Book a call</h1>
+      <p class="mt-5 max-w-[54ch] text-body text-fg-dim">
         You talk to Dennis — the person who actually builds the sites. Bring
         an old site, an Instagram page, or nothing at all.
       </p>
     </header>
   </div>
 
-  <div class="mx-auto max-w-[1100px] px-6 pb-24">
+  <div class="mx-auto max-w-[1200px] px-6 pb-24">
     {calendlyUrl ? (
       <>
         <div
-          class="calendly-host border border-grid/40 bg-film"
+          class="calendly-host rounded-frame border border-line bg-ground"
           data-calendly-url={calendlyUrl}
           style="min-width: min(320px, 100%); height: 760px;"
         >
-          <p class="p-6 text-caption text-navy">Loading the calendar…</p>
+          <p class="p-6 text-caption text-fg">Loading the calendar…</p>
         </div>
-        <p class="mt-4 text-caption text-film-dim">
+        <p class="mt-4 text-caption text-fg-dim">
           Calendar not loading?{' '}
-          <a href={calendlyUrl} target="_blank" rel="noopener" class="text-gold underline decoration-1 underline-offset-4">
+          <a href={calendlyUrl} target="_blank" rel="noopener" class="text-accent underline decoration-1 underline-offset-4">
             Open it in a new tab
-          </a>
+          </a>{' '}
           — same times, same call.
         </p>
       </>
     ) : (
-      <div class="border border-grid/40 p-8">
-        <p class="m-0 max-w-[52ch] text-body text-film">
+      <div class="border border-line p-8">
+        <p class="m-0 max-w-[52ch] text-body text-fg">
           The calendar isn't wired up yet — the Calendly event slug is waiting
           in the environment (see the README). Until it is:{' '}
-          <a href="/contact" class="text-gold underline decoration-1 underline-offset-4">send a message</a>
+          <a href="/contact" class="text-accent underline decoration-1 underline-offset-4">send a message</a>
           and we'll reply with times within one business day.
         </p>
       </div>

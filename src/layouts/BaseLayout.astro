@@ -1,6 +1,5 @@
 ---
-// v2 layout shell — "Plotter & Marker". Legacy pages keep Layout.astro until
-// they are replaced; client sub-sites keep their own layouts.
+// Layout shell for the marketing site. The sample sites keep their own layouts.
 import '../styles/linova.css';
 import Nav from '../components/shell/Nav.astro';
 import Footer from '../components/shell/Footer.astro';
@@ -79,7 +78,7 @@ const blocks = [
     <!-- Display face only — §14: preload the display face, swap the rest -->
     <link
       rel="preload"
-      href="/fonts/outfit-latin-wght-normal.woff2"
+      href="/fonts/hanken-grotesk-latin-var.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -132,7 +131,7 @@ const blocks = [
   <body>
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-film focus:text-navy focus:px-4 focus:py-2 focus:rounded-chip"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-ground focus:text-fg focus:px-4 focus:py-2 focus:rounded-chip"
     >
       Skip to content
     </a>

@@ -4,6 +4,8 @@
 // in-app browsers. Meta pixel fires ONLY on /lp/* and only after consent;
 // the server-side CAPI event fires either way with a matched event_id.
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import wordmark from '../../assets/linova-logo-horizontal-white.png';
 import { campaigns, type Campaign } from '../../data/campaigns';
 
 export function getStaticPaths() {
@@ -19,19 +21,19 @@ interface Props {
 const { campaign } = Astro.props;
 const FORMSPREE = 'https://formspree.io/f/xeepbppp';
 const pixelId = import.meta.env.PUBLIC_META_PIXEL_ID as string | undefined;
-const accent = campaign.accent ?? 'var(--color-gold)';
 ---
 
 <BaseLayout title={campaign.metaTitle} description={campaign.subhead} noindex chrome={false}>
-  <div class="lp plot-grid min-h-svh" style={`--vx: ${accent}`}>
-    <div class="mx-auto flex max-w-[640px] flex-col px-5 pb-16 pt-8">
-      <!-- logo, not a link (§11) -->
-      <p class="m-0 font-display text-2xl text-film" aria-label="The Linova Group">
-        Linova<span class="text-gold">/</span>
-      </p>
-
-      <h1 class="mt-10 font-display text-title text-film">{campaign.headline}</h1>
-      <p class="mt-4 text-body text-film-dim">{campaign.subhead}</p>
+  <div class="min-h-svh">
+    <!-- logo, not a link (§11); on navy because the wordmark is white -->
+    <div data-ground="dark">
+      <div class="mx-auto flex h-[72px] max-w-[640px] items-center px-5">
+        <Image src={wordmark} alt="The Linova Group" width={188} densities={[1, 2]} loading="eager" class="h-11 w-auto" />
+      </div>
+    </div>
+    <div class="mx-auto flex max-w-[640px] flex-col px-5 pb-16">
+      <h1 class="mt-10 text-title">{campaign.headline}</h1>
+      <p class="mt-4 text-body text-fg-dim">{campaign.subhead}</p>
 
       <!-- the form IS the fold -->
       <form data-lp-form action={FORMSPREE} method="POST" class="mt-8 flex flex-col gap-4" novalidate>
@@ -70,23 +72,21 @@ const accent = campaign.accent ?? 'var(--color-gold)';
 
         <button
           type="submit"
-          class="mt-2 rounded-chip border-2 py-4 text-body font-medium text-navy transition-transform active:scale-[0.99]"
-          style={`background: ${accent}; border-color: ${accent}`}
+          class="btn btn--primary mt-2 w-full"
         >
           {campaign.formCta}
         </button>
-        <p data-lp-err hidden class="m-0 border border-redline/60 p-3 text-caption text-film">
+        <p data-lp-err hidden class="m-0 border border-danger p-3 text-caption text-fg">
           That didn't send. Try once more — or email us directly and mention
           "{campaign.slug}".
         </p>
       </form>
 
       <section class="mt-12" aria-label="What you get">
-        <h2 class="label-caps">{campaign.offer.title}</h2>
+        <h2 class="m-0 text-heading">{campaign.offer.title}</h2>
         <ul class="m-0 mt-4 flex list-none flex-col gap-3 p-0">
           {campaign.offer.points.map((point) => (
-            <li class="flex items-baseline gap-3 text-body text-film-dim">
-              <span class="shrink-0" style={`color: ${accent}`} aria-hidden="true">—</span>
+            <li class="border-t border-line pt-3 text-body text-fg-dim">
               {point}
             </li>
           ))}
@@ -97,13 +97,12 @@ const accent = campaign.accent ?? 'var(--color-gold)';
       <button
         type="button"
         data-lp-repeat
-        class="mt-10 rounded-chip border-2 py-4 text-body font-medium text-navy"
-        style={`background: ${accent}; border-color: ${accent}`}
+        class="btn btn--primary mt-10 w-full"
       >
         {campaign.formCta}
       </button>
 
-      <p class="mt-10 text-[0.75rem] text-film-dim/70">
+      <p class="mt-10 text-[0.75rem] text-fg-dim">
         The Linova Group ·{' '}
         <a href="/privacy" class="underline decoration-1 underline-offset-2">privacy</a>
       </p>
@@ -198,17 +197,3 @@ const accent = campaign.accent ?? 'var(--color-gold)';
   </script>
 </BaseLayout>
 
-<style>
-  .field {
-    background: color-mix(in srgb, var(--color-ink) 60%, var(--color-navy));
-    border: 1px solid color-mix(in srgb, var(--color-grid) 50%, transparent);
-    border-radius: var(--radius-chip);
-    color: var(--color-film);
-    padding: 0.85rem 1rem;
-    font-size: 1rem;
-  }
-  .field:focus {
-    outline: 2px solid var(--color-film);
-    outline-offset: 1px;
-  }
-</style>

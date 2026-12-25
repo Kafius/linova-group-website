@@ -71,7 +71,7 @@ const rendered = photo
         <span class="label-caps">{name}</span>
         <span class="label-caps opacity-70">photo</span>
       </div>
-      <p class="photo-slot__subject m-0 text-caption normal-case leading-snug text-film-dim">{subject}</p>
+      <p class="photo-slot__subject m-0 text-caption normal-case leading-snug text-fg-dim">{subject}</p>
       <span class="label-caps opacity-70">src/assets/features/{id}.jpg</span>
 
       <!-- plotter crosshair: marks the frame without pretending to be art -->
@@ -107,9 +107,9 @@ const rendered = photo
   }
 
   .photo-slot {
-    border: 1px dashed color-mix(in srgb, var(--color-gold) 45%, transparent);
-    background: color-mix(in srgb, var(--color-gold) 5%, transparent);
-    color: var(--color-gold);
+    border: 1px dashed color-mix(in srgb, var(--color-accent) 45%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 5%, transparent);
+    color: var(--color-accent);
   }
   .photo-slot__subject {
     display: -webkit-box;

@@ -36,7 +36,7 @@ const { category, menu, items } = Astro.props;
 
 // The symbol id is the category slug; "all" carries its own glyph.
 const railItems = [
-  { label: 'all', href: '/industries', count: industries.length, symbol: 'all' },
+  { label: 'All', href: '/industries', count: industries.length, symbol: 'all' },
   ...menu.map((entry) => ({
     label: entry.name,
     href: `/industries/category/${entry.slug}`,
@@ -58,17 +58,17 @@ const railItems = [
     ]),
   ]}
 >
-  <div class="plot-grid">
+  <div class="">
     <header class="mx-auto max-w-[1200px] px-6 pb-10 pt-24">
       <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
         <p class="label-caps">
-          <a href="/industries" class="text-gold no-underline hover:text-film">industries</a>
+          <a href="/industries" class="text-accent no-underline hover:text-fg">industries</a>
           <span aria-hidden="true"> / </span>
-          <span style="color: var(--color-film-dim)">group</span>
+          <span style="color: var(--color-fg-dim)">group</span>
         </p>
       </div>
-      <h1 class="mt-4 max-w-[16ch] font-display text-display text-film">{category.name}</h1>
-      <p class="mt-5 max-w-[58ch] text-body text-film-dim">{category.blurb}</p>
+      <h1 class="m-0 max-w-[16ch] text-display">{category.name}</h1>
+      <p class="mt-5 max-w-[58ch] text-body text-fg-dim">{category.blurb}</p>
     </header>
   </div>
 
@@ -78,22 +78,15 @@ const railItems = [
     items={railItems}
   />
 
-  <div class="plot-grid">
+  <div class="">
     <div class="pt-10">
       <IndustryCards items={items} />
     </div>
 
     <div class="mx-auto max-w-[1200px] px-6 py-20">
-      <a href="/industries" class="label-caps inline-block py-1.5 normal-case tracking-normal underline decoration-1 underline-offset-4 hover:text-film">
+      <a href="/industries" class="label-caps inline-block py-1.5 underline decoration-1 underline-offset-4 hover:text-fg">
         ← every playbook
       </a>
     </div>
   </div>
 </BaseLayout>
-
-<script>
-  import { magnetic } from '../../../lib/motion';
-  document
-    .querySelectorAll<HTMLElement>('[data-magnetic-row]')
-    .forEach((row) => magnetic(row, 0.02, 4));
-</script>
