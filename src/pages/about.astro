@@ -3,6 +3,8 @@
 // ground, generous measure, one scroll device (a gold reading-progress
 // hairline). No Build Log, no motifs, no accents beyond gold and one
 // Redline mark. Byline: Dennis De Leon.
+import { Image } from 'astro:assets';
+import portrait from '../assets/about/dennis-de-leon.jpg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { breadcrumbs } from '../lib/jsonld';
 ---
@@ -18,7 +20,7 @@ import { breadcrumbs } from '../lib/jsonld';
       <div class="progress-fill h-full w-full origin-left scale-x-0 bg-gold" data-progress></div>
     </div>
 
-    <article class="mx-auto max-w-[760px] px-6 pb-28 pt-24">
+    <article class="about-grid mx-auto max-w-[1200px] px-6 pb-28 pt-24">
       <header>
         <h1 class="m-0 text-display">
           Bridging the gap between AI and the industries that matter.
@@ -28,7 +30,17 @@ import { breadcrumbs } from '../lib/jsonld';
         </p>
       </header>
 
-      <div class="about-body mt-14 flex flex-col gap-6 text-body">
+      <Image
+        src={portrait}
+        alt="Dennis De Leon, founder of The Linova Group, smiling and buttoning a grey suit jacket"
+        widths={[400, 680, 1000, 1333]}
+        sizes="(min-width: 1024px) 380px, (min-width: 640px) 420px, calc(100vw - 48px)"
+        quality={90}
+        loading="eager"
+        class="portrait rounded-frame"
+      />
+
+      <div class="about-body flex flex-col gap-6 text-body">
         <p>
           I started my journey in computer science learning the fundamentals of
           software development and in that journey I started to see the leaps
@@ -96,7 +108,7 @@ import { breadcrumbs } from '../lib/jsonld';
         </p>
       </div>
 
-      <footer class="mt-16 border-t border-line pt-8">
+      <footer class="about-sign mt-16 border-t border-line pt-8">
         <p class="m-0 font-display text-heading">— Dennis De Leon</p>
         <p class="label-caps mt-2 text-accent">
           founder &amp; lead developer
@@ -107,6 +119,34 @@ import { breadcrumbs } from '../lib/jsonld';
 </BaseLayout>
 
 <style>
+  .portrait {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 45%;
+    margin-block: 2.5rem;
+  }
+  /* Beside the story on wide screens, and it stays there while you read. */
+  @media (min-width: 1024px) {
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 700px) 380px;
+      column-gap: 3.5rem;
+      justify-content: space-between;
+    }
+    .about-grid > * { grid-column: 1; }
+    .about-grid > .portrait {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      position: sticky;
+      top: 104px;
+      align-self: start;
+      margin-block: 0.75rem 0;
+    }
+    .about-body { margin-top: 3.5rem; }
+  }
   .about-body p {
     margin: 0;
   }
