@@ -5,7 +5,7 @@
 // the server-side CAPI event fires either way with a matched event_id.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { Image } from 'astro:assets';
-import wordmark from '../../assets/linova-logo-horizontal-navy.png';
+import wordmark from '../../assets/linova-logo-horizontal-white.png';
 import { campaigns, type Campaign } from '../../data/campaigns';
 
 export function getStaticPaths() {
@@ -25,10 +25,13 @@ const pixelId = import.meta.env.PUBLIC_META_PIXEL_ID as string | undefined;
 
 <BaseLayout title={campaign.metaTitle} description={campaign.subhead} noindex chrome={false}>
   <div class="min-h-svh">
-    <div class="mx-auto flex max-w-[640px] flex-col px-5 pb-16 pt-8">
-      <!-- logo, not a link (§11) -->
-      <Image src={wordmark} alt="The Linova Group" width={170} densities={[1, 2]} loading="eager" class="h-10 w-auto self-start" />
-
+    <!-- logo, not a link (§11); on navy because the wordmark is white -->
+    <div data-ground="dark">
+      <div class="mx-auto flex h-[72px] max-w-[640px] items-center px-5">
+        <Image src={wordmark} alt="The Linova Group" width={188} densities={[1, 2]} loading="eager" class="h-11 w-auto" />
+      </div>
+    </div>
+    <div class="mx-auto flex max-w-[640px] flex-col px-5 pb-16">
       <h1 class="mt-10 text-title">{campaign.headline}</h1>
       <p class="mt-4 text-body text-fg-dim">{campaign.subhead}</p>
 

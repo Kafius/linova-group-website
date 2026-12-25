@@ -5,11 +5,11 @@
 // — the one-CTA-per-viewport law — but a booking link you have to scroll to
 // find is worse than two of them on one screen.
 import { Image } from 'astro:assets';
-import wordmark from '../../assets/linova-logo-horizontal-navy.png';
+import wordmark from '../../assets/linova-logo-horizontal-white.png';
 import { nav } from '../../data/site';
 ---
 
-<header class="site-nav sticky top-0 z-40 border-b border-line bg-ground">
+<header data-ground="dark" class="site-nav sticky top-0 z-40 border-b border-line bg-ground">
   <div class="mx-auto flex max-w-[1200px] items-center justify-between gap-6 h-[72px] px-6">
     <a href="/" class="flex items-center cursor-pointer">
       {/* Through the image pipeline, not public/: the source is 2370px wide
@@ -20,7 +20,7 @@ import { nav } from '../../data/site';
         width={188}
         densities={[1, 2]}
         loading="eager"
-        class="h-10 w-auto"
+        class="h-11 w-auto"
       />
     </a>
 

@@ -1,6 +1,5 @@
 ---
-// The full client roster, still and evenly weighted. Greyscale at rest so ten
-// unrelated brand palettes read as one set; full colour on hover.
+// The full client roster, still and evenly weighted, in each client's own colours.
 import { getImage } from 'astro:assets';
 import { clients } from '../../data/clients';
 
@@ -58,15 +57,8 @@ const logos = await Promise.all(
     max-width: min(150px, 100%);
     max-height: 46px;
     object-fit: contain;
-    filter: grayscale(1);
-    opacity: 0.78;
     /* drops the white box baked into the JPG logos */
     mix-blend-mode: multiply;
-    transition: filter 200ms ease, opacity 200ms ease;
   }
   img.is-tall { max-height: 68px; }
-  .logo:focus-visible img { filter: none; opacity: 1; }
-  @media (hover: hover) and (pointer: fine) {
-    .logo:hover img { filter: none; opacity: 1; }
-  }
 </style>
