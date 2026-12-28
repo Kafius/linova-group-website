@@ -22,3 +22,6 @@ node_modules/
 # OS
 .DS_Store
 Thumbs.db
+
+# Basic Page test data (npm run dev without a Blob store)
+.basic-page-dev/

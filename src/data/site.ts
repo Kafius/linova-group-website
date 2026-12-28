@@ -22,22 +22,27 @@ export const site = {
 } as const;
 
 export const nav = {
+  /** The header, in Dennis's order. */
   links: [
-    { href: '/work', label: 'Work' },
-    { href: '/industries', label: 'Industries' },
-    { href: '/services', label: 'Services' },
     { href: '/about', label: 'About' },
+    { href: '/services', label: 'Services' },
+    { href: '/work', label: 'Case Studies' },
+    { href: '/plans', label: 'Plans' },
+  ],
+  /** The footer lists these too. */
+  more: [
+    { href: '/industries', label: 'Industries' },
+    { href: '/contact', label: 'Contact' },
   ],
   cta: { href: '/book', label: 'Book a call' },
 } as const;
 
-/** Published contact details for the footer and contact page.
- *  Empty string = not published yet, and the footer renders nothing rather
- *  than a dead link. Neither of these exists anywhere on the current live
- *  site, so they are Dennis's to fill in. */
+/** Published contact details: the contact page, the footer and the business
+ *  details Google reads. `phoneLink` is the same number for tapping to call. */
 export const contact = {
-  email: '',
-  phone: '',
+  email: 'ddeleon@thelinovagroup.com',
+  phone: '1-905-771-5746',
+  phoneLink: 'tel:+19057715746',
 } as const;
 
 export type SocialProfile = {

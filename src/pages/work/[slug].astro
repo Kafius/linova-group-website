@@ -34,7 +34,7 @@ const seoTitle =
   jsonLd={[
     breadcrumbs([
       { name: 'Home', path: '/' },
-      { name: 'Work', path: '/work' },
+      { name: 'Case Studies', path: '/work' },
       { name: study.client, path: `/work/${study.slug}` },
     ]),
   ]}
@@ -44,15 +44,7 @@ const seoTitle =
     <header class="">
       <div class="mx-auto max-w-[1200px] px-6 pb-12 pt-24">
         <nav class="label-caps mb-5" aria-label="Breadcrumb">
-          <a href="/work" class="hover:text-fg">work</a>
-          {industry && (
-            <>
-              <span aria-hidden="true"> / </span>
-              <a href={`/work/section/${industry.slug}`} class="hover:text-fg">
-                {industry.name}
-              </a>
-            </>
-          )}
+          <a href="/work" class="hover:text-fg">case studies</a>
           <span aria-hidden="true"> / </span>
           <span style="color: var(--color-accent)">{study.client}</span>
         </nav>

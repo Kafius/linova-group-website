@@ -15,12 +15,14 @@ const logos = await Promise.all(
 );
 ---
 
-<section class="mx-auto max-w-[1200px] px-6 py-16 lg:py-20" aria-labelledby="clients-h">
+<section class="mx-auto max-w-[1200px] px-6 pb-6 pt-10 lg:pt-12" aria-labelledby="clients-h">
   <h2 id="clients-h" class="m-0 text-body font-normal text-fg-dim">Businesses we've worked with</h2>
   <ul class="logos">
-    {logos.map(({ client, src, width, height }) => (
+    {logos.map(({ client, src, width, height }) => {
+      const Tag = client.url ? 'a' : 'span';
+      return (
       <li>
-        <a href={client.url} target="_blank" rel="noopener" class="logo">
+        <Tag {...(client.url && { href: client.url, target: '_blank', rel: 'noopener' })} class="logo">
           <img
             src={src}
             width={width}
@@ -28,37 +30,47 @@ const logos = await Promise.all(
             alt={client.name}
             loading="lazy"
             decoding="async"
+            style={`--r:${(width / height).toFixed(3)}`}
             class:list={[client.logoHeight === 'tall' && 'is-tall']}
           />
-        </a>
+        </Tag>
       </li>
-    ))}
+      );
+    })}
   </ul>
 </section>
 
 <style>
+  /* One row. Phones swipe it; the cut-off logo at the edge shows there is more. */
   .logos {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem 2rem;
-    margin: 1.75rem 0 0;
-    padding: 0;
+    display: flex;
+    gap: 1.5rem;
+    margin: 0.75rem -1.5rem 0;
+    padding: 0 1.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
     list-style: none;
   }
-  @media (min-width: 640px) { .logos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .logos::-webkit-scrollbar { display: none; }
+  .logos li { flex: none; }
+  @media (min-width: 1024px) {
+    .logos { justify-content: space-between; gap: 1rem; margin-inline: 0; padding: 0; overflow: visible; }
+    .logos li { flex: 0 1 auto; min-width: 0; }
+  }
   .logo {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 84px;
+    height: 72px;
   }
+  /* Sized from each logo's own shape: some of the SVGs carry no size of their own. */
   img {
-    width: auto;
-    max-width: min(150px, 100%);
-    max-height: 46px;
-    object-fit: contain;
+    --h: 38px;
+    width: min(124px, calc(var(--h) * var(--r)));
+    height: auto;
+    aspect-ratio: var(--r);
     /* drops the white box baked into the JPG logos */
     mix-blend-mode: multiply;
   }
-  img.is-tall { max-height: 68px; }
+  img.is-tall { --h: 54px; }
 </style>

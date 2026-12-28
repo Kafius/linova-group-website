@@ -1,0 +1,62 @@
+---
+// The 2027 offer: a website paid monthly in place of one large bill. Prices
+// and the number of payments come from data/plans, so they always match /plans.
+import { basicPlan, money, paymentsToOwn, plans } from '../../data/plans';
+
+const pages: Record<string, string> = {
+  basic: '1 page, from our template',
+  'one-pager': '1 page, designed for you',
+  starter: '2 to 5 pages',
+  standard: '6 to 10 pages',
+  business: '11 to 20 pages',
+};
+const points = [
+  'Setup, hosting and security updates included',
+  `Yours to keep after ${paymentsToOwn.monthly} payments`,
+  'Cancel any time',
+];
+---
+
+<section class="mx-auto max-w-[1200px] px-6 pb-12 pt-6 lg:pb-16" aria-labelledby="promo-h">
+  <div class="promo">
+    <div>
+      <p class="new">New for 2027</p>
+      <h2 id="promo-h">Pay for your website monthly, from {money(basicPlan.price.monthly)}</h2>
+      <ul class="points" role="list">
+        {points.map((p) => <li><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5 6 12l7.5-8" /></svg>{p}</li>)}
+      </ul>
+      <a href="/plans#plans" class="btn btn--primary" data-track="promo_click" data-track-label="home_2027">Compare website plans</a>
+    </div>
+
+    <div class="card">
+      <ul role="list">
+        {plans.map((p) => (
+          <li>
+            <span><b>{p.name}</b><span class="pages">{pages[p.id]}</span></span>
+            <span class="price"><b>{money(p.price.monthly)}</b> a month</span>
+          </li>
+        ))}
+      </ul>
+      <p class="tax">Plus HST. You can also pay yearly or buy it outright.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .promo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding: clamp(1.5rem, 0.9rem + 2.6vw, 3.25rem); border-radius: 16px; background: var(--color-gold); color: #17173f; }
+  .new { margin: 0; font-size: 1.125rem; font-weight: 600; }
+  h2 { margin: 0.5rem 0 0; font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
+  .points { display: grid; gap: 0.65rem; margin: 1.6rem 0 2rem; padding: 0; list-style: none; font-weight: 500; }
+  .points li { display: grid; grid-template-columns: 16px 1fr; gap: 0.7rem; line-height: 1.45; }
+  .points svg { margin-top: 0.25rem; }
+  .card { align-self: center; padding: 0.6rem 1.5rem 1.25rem; border-radius: 12px; background: #fff; color: var(--color-fg); }
+  .card ul { margin: 0; padding: 0; list-style: none; }
+  .card li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; border-bottom: 1px solid var(--color-line); line-height: 1.35; }
+  .card b { font-weight: 600; }
+  .pages { display: block; font-size: 0.9375rem; color: var(--color-fg-dim); }
+  .price { flex: none; font-size: 0.9375rem; color: var(--color-fg-dim); font-variant-numeric: tabular-nums; text-align: right; }
+  .price b { font-size: 1.25rem; letter-spacing: -0.01em; color: var(--color-fg); }
+  .tax { margin: 1rem 0 0; font-size: 0.9375rem; line-height: 1.45; color: var(--color-fg-dim); }
+  @media (max-width: 479px) { .card { padding-inline: 1.1rem; } .price b { display: block; } }
+  @media (min-width: 900px) { .promo { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3.5rem; align-items: center; } }
+</style>

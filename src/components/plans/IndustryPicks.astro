@@ -1,0 +1,36 @@
+---
+// The six main industries as photo links to their plan. Used on /plans and
+// the homepage.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { industryPlans } from '../../data/industryPlans';
+
+interface Props {
+  /** Load the first row right away (when it is near the top of the page). */
+  eager?: boolean;
+  /** GA4 label prefix. */
+  from: string;
+}
+const { eager = false, from } = Astro.props;
+const photos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/industries/*.jpg', { eager: true });
+const featured = industryPlans.filter((i) => i.featured);
+---
+
+<ul class="picks">
+  {featured.map((i, n) => (
+    <li><a href={`/plans/${i.slug}`} data-track="plan_industry" data-track-label={`${from}_${i.slug}`}>
+      <Image src={photos[`/src/assets/industries/${i.photo}.jpg`].default} alt="" widths={[320, 480, 760]} sizes="(min-width: 1024px) 370px, 45vw" loading={eager && n < 3 ? 'eager' : 'lazy'} />
+      <span>{i.name}</span>
+    </a></li>
+  ))}
+</ul>
+
+<style>
+  .picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin: 2.25rem 0 0; padding: 0; list-style: none; }
+  .picks a { display: block; overflow: hidden; height: 100%; border: 1px solid var(--color-line); border-radius: var(--radius-frame); background: var(--color-ground); color: var(--color-fg); text-decoration: none; transition: border-color 160ms ease; }
+  .picks img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: center 18%; }
+  .picks span { display: flex; align-items: center; min-height: 3.5rem; padding: 0.6rem 1rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.25; }
+  .picks a:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .picks a:hover { border-color: var(--color-navy); } }
+  @media (min-width: 768px) { .picks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; } }
+</style>

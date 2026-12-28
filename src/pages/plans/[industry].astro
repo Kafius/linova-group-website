@@ -1,0 +1,117 @@
+---
+// /plans/[industry]: the Starter plan written for one industry, then the five
+// plans at the bottom. Content lives in src/data/industryPlans.ts.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CloseBand from '../../components/shell/CloseBand.astro';
+import PaySwitch from '../../components/plans/PaySwitch.astro';
+import PlanAnswers from '../../components/plans/PlanAnswers.astro';
+import PlanTabs from '../../components/plans/PlanTabs.astro';
+import PlanCards from '../../components/plans/PlanCards.astro';
+import { money, plans, yearlyOff, yearlyPerMonth } from '../../data/plans';
+import { everyStarter, extras, industryPlans, type IndustryPlan } from '../../data/industryPlans';
+import { breadcrumbs } from '../../lib/jsonld';
+
+export const getStaticPaths = () =>
+  industryPlans.map((plan) => ({ params: { industry: plan.slug }, props: { plan } }));
+
+interface Props { plan: IndustryPlan }
+const { plan } = Astro.props;
+const starter = plans.find((p) => p.id === 'starter')!;
+const photos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/industries/*.jpg', { eager: true });
+const photo = photos[`/src/assets/industries/${plan.photo}.jpg`]?.default;
+const name = `${plan.title} Starter plan`;
+---
+
+<BaseLayout
+  title={`${name}, ${money(starter.price.monthly)} a month | The Linova Group`}
+  description={`${plan.intro} ${money(starter.price.monthly)} a month, or ${money(starter.price.once)} once.`}
+  jsonLd={[breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Plans', path: '/plans' }, { name: plan.name, path: `/plans/${plan.slug}` }])]}
+>
+  <section class="mx-auto max-w-[1200px] px-6 pb-20 pt-6 lg:pb-24" aria-labelledby="plan-h" data-industry={plan.slug}>
+    <PlanTabs current="websites" />
+    <div class:list={['top', { 'top--photo': photo }]}>
+      <div>
+        <p class="yours"><span>{plan.name}</span> <a class="text-link" href="/plans">Change industry</a></p>
+        <h1 id="plan-h" class="m-0 text-display">{name}</h1>
+        <p class="mt-5 max-w-[52ch] text-body text-fg-dim">{plan.intro}</p>
+        <div class="mt-7"><PaySwitch name="pay-top" /></div>
+        <p class="price by-month"><span class="amount">{money(starter.price.monthly)}</span> a month<br />Cancel any time</p>
+        <p class="price by-year"><span class="amount">{money(yearlyPerMonth(starter))}</span> a month, <b>{yearlyOff}% off</b><br />Billed {money(starter.price.yearly)} a year</p>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <a class="btn btn--primary" href={`/book?plan=starter&for=${plan.slug}`} data-pay-link data-track="book_click" data-track-label={`plans_${plan.slug}`}>Book a call</a>
+          <a class="text-link inline-flex min-h-[44px] items-center" href={`/book?plan=starter&for=${plan.slug}&pay=once`} data-track="book_click" data-track-label={`plans_${plan.slug}_buy`}>Buy it for {money(starter.price.once)}</a>
+        </div>
+      </div>
+      {photo && <Image class="photo" src={photo} alt="" widths={[480, 760, 1100]} sizes="(min-width: 1024px) 500px, 92vw" loading="eager" fetchpriority="high" />}
+    </div>
+
+    <h2 class="sr-only">What you get</h2>
+    <div class="groups">
+      {[...plan.groups, everyStarter].map((group) => (
+        <div>
+          <h3>{group.heading}</h3>
+          <ul role="list">
+            {group.items.map((item) => (
+              <li><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5 6 12l7.5-8" /></svg>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <h2 class="mb-0 mt-16 text-title">Add these any time</h2>
+    <ul class="extras">
+      {plan.extras.map((id) => (
+        <li><h3>{extras[id].name}</h3><p class="cost">{extras[id].price}</p><p>{extras[id].detail}</p></li>
+      ))}
+    </ul>
+    <p class="mt-6 text-caption text-fg-dim">Prices are in Canadian dollars, plus HST. Fees charged by Clover, delivery apps and booking apps are separate. <a class="text-link" href="/plans/marketing">See the marketing plans</a></p>
+  </section>
+
+  <PlanCards lines={plan.cards} industry={plan.slug} intro="Need less, or more? These are all five plans." />
+
+  <PlanAnswers />
+
+  <CloseBand heading="Not sure which one?" text="Tell us what your business needs to do online. We'll point you to the smallest plan that does it." track="plans_close" />
+</BaseLayout>
+
+<script>
+  // Remembered so /plans can offer it again. Only this browser keeps it.
+  try {
+    localStorage.setItem('linova:industry', document.querySelector<HTMLElement>('[data-industry]')!.dataset.industry!);
+  } catch { /* storage is off: fine without it */ }
+</script>
+
+<style>
+  .top { display: grid; gap: 2.5rem; }
+  .yours { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; margin: 0 0 1.25rem; }
+  .yours span { font-weight: 600; }
+  .yours a { display: inline-flex; align-items: center; min-height: 44px; }
+  .price { margin: 1.5rem 0; font-size: 1rem; line-height: 1.6; color: var(--color-fg-dim); font-variant-numeric: tabular-nums; }
+  .price b { font-weight: 600; color: var(--color-accent); }
+  .amount { display: block; margin-bottom: 0.2rem; font-size: 3rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: var(--color-fg); }
+  .photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-frame); }
+
+  .groups { display: grid; gap: 2.25rem; margin-top: 3.5rem; padding-top: 2.75rem; border-top: 1px solid var(--color-line); }
+  .groups h3 { margin: 0; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.01em; }
+  .groups ul { display: grid; gap: 0.75rem; margin: 1.1rem 0 0; padding: 0; list-style: none; }
+  .groups li { display: grid; grid-template-columns: 16px 1fr; gap: 0.7rem; line-height: 1.45; color: var(--color-fg-dim); }
+  .groups svg { margin-top: 0.25rem; color: var(--color-accent); }
+
+  .extras { display: grid; gap: 1.75rem 2rem; margin: 1.75rem 0 0; padding: 0; list-style: none; }
+  .extras h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+  .extras p { margin: 0.4rem 0 0; font-size: 0.9375rem; line-height: 1.5; color: var(--color-fg-dim); }
+  .extras .cost { margin-top: 0.25rem; font-weight: 600; color: var(--color-accent); font-variant-numeric: tabular-nums; }
+
+  @media (min-width: 640px) {
+    .groups, .extras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .groups { gap: 2.5rem 2rem; }
+  }
+  @media (min-width: 1024px) {
+    .top--photo { grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: center; }
+    .photo { aspect-ratio: 1; }
+    .groups, .extras { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>

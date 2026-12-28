@@ -1,0 +1,34 @@
+---
+// Everything Linova does, as one scannable grid.
+const items = [
+  { name: 'Websites', line: 'One page or twenty, designed for you.', href: '/plans' },
+  { name: 'Online ordering', line: 'Pickup orders with Clover, and links to your delivery apps.', href: '/plans/restaurants' },
+  { name: 'Online booking', line: 'Customers pick a time and it lands in your calendar.', href: '/plans/salons-barbers' },
+  { name: 'Online stores', line: 'Products, cart and card payments on your own site.', href: '/plans/retail' },
+  { name: 'Google profile', line: 'Reviews answered, hours right, a new post every week.', href: '/plans/marketing' },
+  { name: 'Local search', line: 'Fixes and updates that help nearby people find you.', href: '/plans/marketing' },
+  { name: 'Social media', line: 'Instagram and Facebook, posted and answered for you.', href: '/plans/marketing' },
+  { name: 'Design and print', line: 'Logos, menus, flyers, signs and reels.', href: '/services#brand-graphic-design' },
+  { name: 'Hosting and updates', line: 'Security, backups and changes, taken care of.', href: '/services#analytics-seo-support' },
+];
+---
+
+<section class="mx-auto max-w-[1200px] px-6 py-20 lg:py-28" aria-labelledby="all-h">
+  <h2 id="all-h" class="m-0 text-display">Everything from one team</h2>
+  <ul class="all">
+    {items.map((i) => <li><a href={i.href}><span class="n">{i.name}</span><span class="l">{i.line}</span></a></li>)}
+  </ul>
+</section>
+
+<style>
+  .all { display: grid; gap: 0 2.5rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
+  .all a { display: block; height: 100%; padding: 1.35rem 0 1.5rem; border-top: 1px solid var(--color-line); color: var(--color-fg); text-decoration: none; transition: border-color 160ms ease; }
+  .n { display: block; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.01em; }
+  .l { display: block; margin-top: 0.3rem; max-width: 34ch; line-height: 1.5; color: var(--color-fg-dim); }
+  @media (hover: hover) and (pointer: fine) {
+    .all a:hover { border-color: var(--color-navy); }
+    .all a:hover .n { text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: 0.3em; }
+  }
+  @media (min-width: 640px) { .all { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .all { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

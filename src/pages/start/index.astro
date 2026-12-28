@@ -1,0 +1,28 @@
+---
+// /start: set up a Basic Page without talking to anyone.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Builder from '../../components/basic-page/Builder.astro';
+import { basicPageOpen, basicPlan, money } from '../../data/plans';
+
+// Preview deployments show it too, so it can be tried before it opens. Checkout
+// still refuses until PUBLIC_BASIC_PAGE_OPEN is on.
+const open = basicPageOpen || import.meta.env.DEV || process.env.VERCEL_ENV === 'preview';
+---
+
+<BaseLayout
+  title="Build your Basic Page | The Linova Group"
+  description={`Set up a one-page website for your business yourself. Pick a template, add your details and put it online, from ${money(basicPlan.price.monthly)} a month.`}
+  noindex={!open}
+>
+  {
+    open ? (
+      <Builder mode="new" />
+    ) : (
+      <div class="mx-auto max-w-[1200px] px-6 pb-24 pt-24">
+        <h1 class="m-0 max-w-[18ch] text-display">You can't build a page here just yet</h1>
+        <p class="mt-5 max-w-[54ch] text-body text-fg-dim">Online setup isn't open. Book a call and we'll set your page up with you.</p>
+        <a class="btn btn--primary mt-8" href="/book?plan=basic">Book a call</a>
+      </div>
+    )
+  }
+</BaseLayout>

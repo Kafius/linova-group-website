@@ -1,0 +1,90 @@
+---
+// The Linova lion as a constellation. The dots are our own logo, drawn once to
+// a canvas (lionDots.ts). Motion draws the lines in and lets the lion drift a
+// little as you scroll. The sky around it is Gravity Stars, from 21st.dev.
+
+// Star positions in the same 892-unit square as the dots: [x, y, size].
+const stars: Record<string, [number, number, number]> = {
+  tail: [105, 540, 4], back: [121, 383, 5], tuft: [243, 171, 5], crown: [415, 104, 7], brow: [664, 190, 6],
+  bridge: [710, 265, 4], nose: [777, 368, 8], lip: [738, 455, 4], chin: [706, 541, 6], jaw: [651, 497, 4],
+  neck: [545, 512, 5], shoulder: [330, 466, 5], ear: [488, 206, 5], eye: [622, 303, 5],
+  curl: [678, 610, 5], curl2: [590, 745, 5], curl3: [445, 748, 4], heart: [398, 706, 11],
+};
+const lines = [
+  ['tail', 'back', 'tuft', 'crown', 'brow', 'bridge', 'nose', 'lip', 'chin', 'jaw', 'neck', 'shoulder', 'tail'],
+  ['crown', 'ear', 'brow'],
+  ['jaw', 'curl', 'curl2', 'curl3', 'heart'],
+].map((names) => names.map((n, i) => `${i ? 'L' : 'M'}${stars[n][0]} ${stars[n][1]}`).join(''));
+---
+
+<div class="lion" data-lion aria-hidden="true">
+  <canvas data-lion-dots></canvas>
+  <svg viewBox="0 0 892 892" fill="none">
+    {lines.map((d) => <path d={d} />)}
+    {Object.entries(stars).map(([name, [x, y, size]]) => <circle cx={x} cy={y} r={size} class={name === 'heart' ? 'heart' : undefined} />)}
+  </svg>
+</div>
+
+<style>
+  .lion { position: relative; aspect-ratio: 1; }
+  .lion canvas, .lion svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .lion path { stroke: rgb(217 182 120 / 0.6); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+  .lion circle { fill: #fff; transform-box: fill-box; transform-origin: center; }
+  /* Wait for Motion, so the lines are never seen finished and then redrawn. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .lion:not([data-drawing]) svg { visibility: hidden; }
+  }
+  .lion .heart { fill: var(--color-gold); }
+</style>
+
+<script>
+  import Lenis from 'lenis';
+  import { animate, scroll, stagger } from 'motion';
+  import { counts, dots } from './lionDots';
+  import { prefersReducedMotion } from '../../lib/motion';
+
+  const lion = document.querySelector<HTMLElement>('[data-lion]');
+  const canvas = lion?.querySelector('canvas');
+  const ctx = canvas?.getContext('2d');
+
+  if (lion && canvas && ctx) {
+    const bytes = Uint8Array.from(atob(dots), (c) => c.charCodeAt(0));
+    const draw = () => {
+      const size = lion.clientWidth;
+      if (!size) return;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = canvas.height = Math.round(size * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Half the dots on a small, coarse screen, so they stay dots.
+      const every = size < 300 && dpr < 1.5 ? 2 : 1;
+      const grow = Math.max(0.68, Math.min(1.1, size / 480)) * (every === 2 ? 1.12 : 1);
+      const scale = size / 4095;
+      let n = 0;
+      counts.forEach((count, g) => {
+        const r = (0.5 + (g % 4) * 0.23) * grow;
+        ctx.fillStyle = g > 3 ? 'rgb(244 230 202)' : 'rgb(163 167 232 / 0.95)';
+        ctx.beginPath();
+        for (let k = 0; k < count; k++, n++) {
+          if (every === 2 && k % 2) continue;
+          const o = n * 3;
+          const x = ((bytes[o] << 4) | (bytes[o + 1] >> 4)) * scale;
+          const y = (((bytes[o + 1] & 15) << 8) | bytes[o + 2]) * scale;
+          ctx.moveTo(x + r, y);
+          ctx.arc(x, y, r, 0, 6.3);
+        }
+        ctx.fill();
+      });
+    };
+    new ResizeObserver(draw).observe(lion);
+
+    if (!prefersReducedMotion()) {
+      new Lenis({ autoRaf: true, anchors: true, lerp: 0.12 });
+
+      const lines = lion.querySelectorAll('path');
+      animate(lines, { pathLength: [0, 1] }, { duration: 1.5, delay: stagger(0.25), ease: [0.33, 0, 0.2, 1] });
+      animate(lion.querySelectorAll('circle'), { scale: [0, 1] }, { duration: 0.45, delay: stagger(0.07), ease: [0.23, 1, 0.32, 1] });
+      lion.dataset.drawing = '';
+      scroll(animate(lion, { y: [0, 70] }, { ease: 'linear' }), { target: lion.closest('section')!, offset: ['start start', 'end start'] });
+    }
+  }
+</script>

@@ -1,0 +1,98 @@
+---
+// /plans: ask for the industry first. Each one has its own page with a Starter
+// plan written for it (industryPlans.ts); the five plans sit at the bottom.
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CloseBand from '../../components/shell/CloseBand.astro';
+import PlanAnswers from '../../components/plans/PlanAnswers.astro';
+import IndustryPicks from '../../components/plans/IndustryPicks.astro';
+import PlanTabs from '../../components/plans/PlanTabs.astro';
+import PlanCards from '../../components/plans/PlanCards.astro';
+import truck from '../../assets/basic-page/fnb-food-truck-lite.jpg';
+import barber from '../../assets/basic-page/appointment-business.jpg';
+import cafe from '../../assets/basic-page/fnb-cafe-order-ahead.jpg';
+import { basicPlan, money } from '../../data/plans';
+import { industryPlans } from '../../data/industryPlans';
+import { breadcrumbs } from '../../lib/jsonld';
+
+const more = industryPlans.filter((i) => !i.featured);
+const examples = [
+  { src: truck, alt: 'A Basic Page for a taco truck: cream background, green call button and a photo of the truck.' },
+  { src: barber, alt: 'A Basic Page for a barbershop: a dark photo of the chairs behind the name and a gold call button.' },
+  { src: cafe, alt: 'A Basic Page for a café: white background, purple call button and a photo of the counter.' },
+];
+---
+
+<BaseLayout
+  title="Website plans and prices by industry | The Linova Group"
+  description={`Pick your industry to see a website plan made for it. Plans start at ${money(basicPlan.price.monthly)} a month, and you can pay monthly, yearly or once.`}
+  jsonLd={[breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Plans', path: '/plans' }])]}
+>
+  <section class="mx-auto max-w-[1200px] px-6 pb-20 pt-6 lg:pb-24" aria-labelledby="pick-h">
+    <PlanTabs current="websites" />
+    <h1 id="pick-h" class="m-0 text-display">What industry are you in?</h1>
+    <p class="mt-5 max-w-[60ch] text-body text-fg-dim">Pick one to see the plan made for it. You can change it any time.</p>
+    <p class="last" data-last hidden>Last time you picked <a class="text-link" href="/plans"></a>.</p>
+
+    <IndustryPicks eager from="plans" />
+
+    <h2 class="mb-0 mt-10 text-heading font-semibold">More industries</h2>
+    <ul class="more">
+      {more.map((i) => <li><a href={`/plans/${i.slug}`} data-track="plan_industry" data-track-label={i.slug}>{i.name}</a></li>)}
+    </ul>
+  </section>
+
+  <PlanCards lines="other" intro="All five plans, for any business." />
+
+  <section class="mx-auto grid max-w-[1200px] items-center gap-12 px-6 py-20 lg:grid-cols-[1fr_1.15fr] lg:gap-20 lg:py-28" aria-labelledby="basic-h">
+    <div>
+      <h2 id="basic-h" class="m-0 text-title">What a Basic Page looks like</h2>
+      <p class="mt-4 max-w-[46ch] text-body text-fg-dim">{basicPlan.detail}</p>
+    </div>
+    <div>
+      <ul class="examples m-0 list-none p-0">
+        {examples.map((e) => <li><Image src={e.src} alt={e.alt} widths={[260, 400, 560]} sizes="(min-width: 1024px) 200px, 30vw" quality={82} /></li>)}
+      </ul>
+      <p class="sample-note text-caption text-fg-dim">Three pages made with it, for sample businesses.</p>
+    </div>
+  </section>
+
+  <PlanAnswers />
+
+  <CloseBand heading="Not sure which one?" text="Tell us what your business needs to do online. We'll point you to the smallest plan that does it." track="plans_close" />
+</BaseLayout>
+
+<script>
+  // Offer the last industry they looked at. Only this browser remembers it.
+  try {
+    const last = localStorage.getItem('linova:industry');
+    const pick = last && /^[a-z-]{1,30}$/.test(last) && document.querySelector<HTMLAnchorElement>(`.picks a[href="/plans/${last}"], .more a[href="/plans/${last}"]`);
+    const line = document.querySelector<HTMLElement>('[data-last]');
+    if (pick && line) {
+      const link = line.querySelector('a')!;
+      link.href = pick.href;
+      link.textContent = pick.textContent!.trim();
+      line.hidden = false;
+    }
+  } catch { /* storage is off: nothing to offer */ }
+</script>
+
+<style>
+  .last { margin: 0.75rem 0 0; font-size: 1rem; }
+  .more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+  .more a { display: flex; align-items: center; height: 100%; min-height: 48px; padding: 0.5rem 1rem; border: 1px solid var(--color-line); border-radius: var(--radius-chip); font-size: 0.9375rem; font-weight: 500; line-height: 1.3; color: var(--color-fg); text-decoration: none; transition: border-color 160ms ease, background-color 160ms ease; }
+  .more a:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) {
+    .more a:hover { border-color: var(--color-navy); }
+    .more a:hover { background: var(--color-ground-soft); }
+  }
+  @media (min-width: 768px) {
+    .more { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) { .more { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  .examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 2vw, 1.5rem); }
+  .examples li:nth-child(2) { margin-top: 2.5rem; margin-bottom: -2.5rem; }
+  .examples img { display: block; width: 100%; height: auto; border-radius: var(--radius-frame); box-shadow: 0 0 0 1px var(--color-line), 0 24px 44px -26px rgb(16 16 52 / 0.45); }
+  .sample-note { margin: 4.25rem 0 0; }
+</style>

@@ -21,6 +21,8 @@ interface Props {
   chrome?: boolean;
   /** custom GA4 event fired once on page load (e.g. industry_view) */
   pageEvent?: { name: string; params?: Record<string, string> };
+  /** false on pages whose address holds a private link */
+  analytics?: boolean;
 }
 
 const {
@@ -32,11 +34,13 @@ const {
   withBusinessJsonLd = false,
   chrome = true,
   pageEvent,
+  analytics = true,
 } = Astro.props;
 
 // Default is the GA4 property already live on the old site; env overrides.
-const gaId =
-  (import.meta.env.PUBLIC_GA4_MEASUREMENT_ID as string | undefined) || 'G-V6RVGVM23G';
+const gaId = analytics
+  ? (import.meta.env.PUBLIC_GA4_MEASUREMENT_ID as string | undefined) || 'G-V6RVGVM23G'
+  : '';
 
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const ogImageUrl = new URL(ogImage, site.url).href;

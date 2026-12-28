@@ -18,7 +18,7 @@ Two earlier rounds of removal, on 2026-08-25:
   out with them, as did `vercel.json` (its only rewrite served
   `preview.thelinovagroup.com`).
 
-`src/pages/api/capi.ts` is the one surviving API route — the Meta Conversions
+`src/pages/api/capi.ts` was the one surviving API route until `/api/basic-page/*` was added — the Meta Conversions
 API endpoint for the `/lp/*` paid-social pipeline.
 
 > **Branch note:** the Vercel project watches `master`. The rebuild lives on
@@ -67,6 +67,45 @@ light up as values arrive:
 | `META_CAPI_ACCESS_TOKEN` | **empty** | server-side `/api/capi` events |
 | `GOOGLE_PLACES_API_KEY` / `GOOGLE_PLACE_ID` | **empty** | Google reviews band |
 | `PUBLIC_FEATURE_GOOGLE_REVIEWS` | `false` | the reviews feature flag |
+
+## Basic Page (self-serve)
+
+Customers build a one-page site at `/start`, pay with Stripe, and it goes online
+at `/p/<business-name>` with nobody at Linova involved. Every other plan on
+`/plans` goes to `/book`.
+
+| Where | What |
+|---|---|
+| `src/basic-page/skills/*.md` | one file per kind of business: what to ask, which templates to offer, how Claude should word a tagline. Start here to change anything. See `src/basic-page/README.md` |
+| `src/basic-page/render.ts` | draws the page. The preview, the published page and the download all use it |
+| `src/data/plans.ts` | prices for `/plans` and the checkout |
+| `src/components/basic-page/` | the builder screen |
+| `src/lib/basic-page/`, `src/pages/api/basic-page/` | Claude, Stripe, storage |
+
+**What happens to a page:** a draft is saved at checkout and clears itself after
+30 days if nobody pays. Paying puts it online. Cancelling takes it offline when
+the paid time ends. After 24 monthly or 2 yearly payments, billing stops and the
+page is theirs. A full refund of a one-time purchase takes it offline.
+
+**Turning it on** (it stays closed until step 6, so merging early is safe):
+
+1. **Claude:** create an API key at platform.claude.com and set a monthly spend
+   limit. Add `ANTHROPIC_API_KEY`.
+2. **Stripe:** add `STRIPE_SECRET_KEY`. Under Billing, turn on the customer portal
+   and allow cancelling at the end of the period.
+3. **Stripe webhook:** point it at
+   `https://www.thelinovagroup.com/api/basic-page/stripe-webhook` with these events:
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+   `invoice.paid`, `customer.subscription.deleted`, `charge.refunded`. Add
+   `STRIPE_WEBHOOK_SECRET`.
+4. **HST:** make a 13% tax rate in Stripe and add `STRIPE_TAX_RATE_ID`, or turn on
+   Stripe Tax and set `STRIPE_AUTOMATIC_TAX=true`.
+5. **Storage:** in Vercel, create a **private** Blob store and connect it to this
+   project. Add `BASIC_PAGE_SECRET` (long random text; never change it).
+6. Buy a page with a Stripe test card, then set `PUBLIC_BASIC_PAGE_OPEN=true`
+   and redeploy.
+
+Lost edit link? It is saved on the customer in Stripe, under metadata.
 
 ## Sanity (case studies)
 

@@ -11,6 +11,8 @@ const env = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
 const sanityProjectId = env.PUBLIC_LINOVA_SANITY_PROJECT_ID || process.env.PUBLIC_LINOVA_SANITY_PROJECT_ID;
 const sanityDataset = env.PUBLIC_LINOVA_SANITY_DATASET || process.env.PUBLIC_LINOVA_SANITY_DATASET || 'production';
 
+const basicPageOpen = (env.PUBLIC_BASIC_PAGE_OPEN || process.env.PUBLIC_BASIC_PAGE_OPEN) === 'true';
+
 // The Studio mounts at /studio only once the Sanity project exists
 // (PUBLIC_LINOVA_SANITY_PROJECT_ID set — see README). Until then the site
 // builds without it and /work renders from the seeded local module.
@@ -22,7 +24,6 @@ const sanityIntegrations = sanityProjectId
         useCdn: false, // build-time fetches get fresh content
         studioBasePath: '/studio',
       }),
-      react(),
     ]
   : [];
 
@@ -37,6 +38,10 @@ export default defineConfig({
     // same Calendly event. Kept as a permanent redirect so ads, emails and
     // bookmarks pointing at it still land somewhere real.
     '/discovery': '/book',
+    // Work used to have a page per industry; it is one page now.
+    '/work/section/contractors': '/work#contractors',
+    '/work/section/restaurants': '/work#food',
+    '/work/section/supply': '/work#shops',
     // The first sample site shipped at the bare /preview/ URL, before a
     // second playbook needed the same vertical. Demos are now nested by
     // playbook slug; this keeps any link already sent out working.
@@ -48,6 +53,8 @@ export default defineConfig({
     inlineStylesheets: 'always',
   },
   integrations: [
+    // The homepage star field (src/components/vendor) and the Studio are React.
+    react(),
     ...sanityIntegrations,
     sitemap({
       // §14: /lp/* and /studio stay out of the sitemap (robots.txt disallows
@@ -66,6 +73,9 @@ export default defineConfig({
         !page.includes('/work/section/') &&
         !page.includes('/industries/category/') &&
         !page.includes('/thank-you-') &&
+        // Private or noindexed parts of the Basic Page builder.
+        !/\/start\/(done|edit|terms)/.test(page) &&
+        (basicPageOpen || !page.includes('/start')) &&
         !page.includes('/styleguide'),
     }),
   ],

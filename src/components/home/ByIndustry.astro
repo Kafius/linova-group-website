@@ -1,0 +1,11 @@
+---
+import IndustryPicks from '../plans/IndustryPicks.astro';
+import { industryPlans } from '../../data/industryPlans';
+---
+
+<section class="mx-auto max-w-[1200px] px-6 pb-20 pt-6 lg:pb-28" aria-labelledby="industry-h">
+  <h2 id="industry-h" class="m-0 text-display">Made for your industry</h2>
+  <p class="mt-4 max-w-[56ch] text-body text-fg-dim">Pick yours to see what's in the plan and what it costs.</p>
+  <IndustryPicks from="home" />
+  <p class="mb-0 mt-6"><a href="/plans" class="text-link">See all {industryPlans.length - 1} industries</a></p>
+</section>

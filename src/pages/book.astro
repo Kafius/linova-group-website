@@ -4,6 +4,9 @@
 // fires calendly_scheduled into GA4 on booking, and keeps a plain-link
 // fallback for anyone blocking the embed.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { plans } from '../data/plans';
+import { industryPlans } from '../data/industryPlans';
+import { marketingPlans } from '../data/marketingPlans';
 import { breadcrumbs } from '../lib/jsonld';
 
 // Default is the live booking link the business already uses;
@@ -26,6 +29,16 @@ const calendlyUrl = `https://calendly.com/${calendlyEvent}`;
         You talk to Dennis — the person who actually builds the sites. Bring
         an old site, an Instagram page, or nothing at all.
       </p>
+      {plans.map((p) => (
+        <p data-plan={p.id} hidden class="mt-5 text-body">
+          You're asking about the <strong class="font-semibold">{p.name}</strong> plan{industryPlans.filter((k) => k.slug !== 'other').map((k) => <span data-kind={k.slug} hidden> for {k.name.toLowerCase()}</span>)}<span data-pay="once" hidden>, paid once</span><span data-pay="yearly" hidden>, paid yearly</span>. We'll have that ready when we talk.
+        </p>
+      ))}
+      {marketingPlans.map((p) => (
+        <p data-plan={p.id} hidden class="mt-5 text-body">
+          You're asking about the <strong class="font-semibold">{p.name}</strong> marketing plan. We'll have that ready when we talk.
+        </p>
+      ))}
     </header>
   </div>
 
@@ -72,6 +85,25 @@ const calendlyUrl = `https://calendly.com/${calendlyEvent}`;
       var prefill = new URLSearchParams();
       if (params.get('name')) prefill.set('name', params.get('name'));
       if (params.get('email')) prefill.set('email', params.get('email'));
+      // From /plans: say which plan, and pass it to Calendly so it shows on the
+      // booking under tracking details.
+      var plan = params.get('plan');
+      var note = plan && /^[a-z0-9-]{1,20}$/.test(plan) && document.querySelector('[data-plan="' + plan + '"]');
+      if (note) {
+        note.hidden = false;
+        prefill.set('utm_source', 'website');
+        prefill.set('utm_campaign', 'plans');
+        var pay = params.get('pay');
+        if (pay !== 'once' && pay !== 'yearly') pay = '';
+        if (pay) note.querySelector('[data-pay="' + pay + '"]').hidden = false;
+        var kind = params.get('for');
+        kind = kind && /^[a-z-]{1,30}$/.test(kind) && note.querySelector('[data-kind="' + kind + '"]');
+        if (kind) {
+          kind.hidden = false;
+          prefill.set('utm_term', kind.dataset.kind);
+        }
+        prefill.set('utm_content', pay ? plan + '-' + pay : plan);
+      }
       var full = url + (prefill.toString() ? '?' + prefill.toString() : '');
 
       var s = document.createElement('script');

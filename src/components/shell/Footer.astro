@@ -46,7 +46,7 @@ const socialIcons: Record<string, string> = {
       <div>
         <h2 class="m-0 mb-3 text-body font-semibold">Pages</h2>
         <ul class="flex flex-col">
-          {nav.links.map((link) => (
+          {[...nav.links, ...nav.more].map((link) => (
             <li><a href={link.href} class="block py-1.5 text-caption text-fg-dim transition-colors hover:text-fg">{link.label}</a></li>
           ))}
         </ul>
@@ -71,16 +71,10 @@ const socialIcons: Record<string, string> = {
           <a href="/contact" class="inline-block py-1.5 text-caption text-fg-dim transition-colors hover:text-fg">Send a message</a>
         </div>
 
-        {(contact.email || contact.phone) && (
-          <ul class="mt-5 flex flex-col gap-2">
-            {contact.email && (
-              <li><a href={`mailto:${contact.email}`} class="text-caption text-fg-dim transition-colors hover:text-fg">{contact.email}</a></li>
-            )}
-            {contact.phone && (
-              <li><a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} class="text-caption text-fg-dim transition-colors hover:text-fg">{contact.phone}</a></li>
-            )}
-          </ul>
-        )}
+        <ul class="mt-4 flex flex-col">
+          <li><a href={contact.phoneLink} data-track="phone_click" data-track-label="footer" class="inline-block py-1.5 text-caption text-fg-dim transition-colors hover:text-fg">{contact.phone}</a></li>
+          <li><a href={`mailto:${contact.email}`} data-track="email_click" data-track-label="footer" class="inline-block py-1.5 text-caption text-fg-dim transition-colors hover:text-fg">{contact.email}</a></li>
+        </ul>
 
         {social.length > 0 && (
           <ul class="-ml-[11px] mt-6 flex flex-wrap">

@@ -1,0 +1,81 @@
+---
+// Monthly / Yearly. Prices marked .by-month and .by-year follow it anywhere on
+// the page, and two switches on one page always agree.
+import { yearlyOff } from '../../data/plans';
+
+interface Props {
+  /** Unique on the page. */
+  name: string;
+}
+const { name } = Astro.props;
+---
+
+<fieldset class="pay">
+  <legend class="sr-only">Show prices by</legend>
+  <label><input type="radio" name={name} value="monthly" checked /><span>Monthly</span></label>
+  <label><input type="radio" name={name} value="yearly" /><span>Yearly <b>{yearlyOff}% off</b></span></label>
+</fieldset>
+
+<script>
+  // Keep every switch on the page the same, and carry the choice into the
+  // booking page or the page builder.
+  const inputs = [...document.querySelectorAll<HTMLInputElement>('.pay input')];
+  const apply = (value: string) => {
+    inputs.forEach((i) => { i.checked = i.value === value; });
+    document.querySelectorAll<HTMLAnchorElement>('[data-pay-link]').forEach((link) => {
+      const url = new URL(link.href);
+      if (value === 'yearly') url.searchParams.set('pay', 'yearly');
+      else url.searchParams.delete('pay');
+      link.href = url.pathname + url.search;
+    });
+  };
+  inputs.forEach((i) => i.addEventListener('change', () => apply(i.value)));
+  addEventListener('pageshow', () => apply(inputs.some((i) => i.checked && i.value === 'yearly') ? 'yearly' : 'monthly'));
+</script>
+
+<style>
+  /* The Monthly / Yearly switch. It is two radio buttons, and the prices follow
+     them in CSS, so it works by keyboard and before any script loads. */
+  .pay {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0;
+    padding: 4px;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-navy) 11%, var(--color-ground));
+  }
+  .pay::before {
+    content: '';
+    position: absolute;
+    inset: 4px 50% 4px 4px;
+    border-radius: 999px;
+    background: var(--color-navy);
+    transition: transform 200ms var(--ease-out);
+  }
+  .pay:has([value='yearly']:checked)::before { transform: translateX(100%); }
+  .pay label { position: relative; display: grid; cursor: pointer; }
+  .pay input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .pay label > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color 200ms ease;
+  }
+  .pay b { font-size: 0.875rem; font-weight: 600; color: var(--color-accent); transition: color 200ms ease; }
+  .pay input:checked + span { color: #fff; }
+  .pay input:checked + span b { color: #e6c78f; }
+  .pay input:focus-visible + span { outline: 2px solid var(--color-fg); outline-offset: 5px; }
+  @media (prefers-reduced-motion: reduce) { .pay::before { transition: none; } }
+
+  :global(.by-year) { display: none; }
+  :global(body:has(.pay [value='yearly']:checked) .by-year) { display: block; }
+  :global(body:has(.pay [value='yearly']:checked) .by-month) { display: none; }
+</style>

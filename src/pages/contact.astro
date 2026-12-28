@@ -1,95 +1,90 @@
 ---
-// /contact — the form fallback for people who don't want a call yet.
-// Posts to the existing Formspree form (xeepbppp) without loading their
-// script; fires form_submit on success. States give direction, not apology.
+// /contact: phone, email and a message form. The form posts to the existing
+// Formspree form (xeepbppp) without loading their script, and still works as a
+// plain form if ours doesn't run. Fires form_submit on success.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { contact } from '../data/site';
 import { breadcrumbs } from '../lib/jsonld';
 
 const FORMSPREE = 'https://formspree.io/f/xeepbppp';
 ---
 
 <BaseLayout
-  title="Contact — The Linova Group"
-  description="Send a message to The Linova Group — web design, development, and marketing for small and mid-sized businesses. Replies within one business day."
+  title="Contact | The Linova Group"
+  description={`Call ${contact.phone}, email ${contact.email} or send The Linova Group a message about your website or marketing.`}
   jsonLd={[breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }])]}
 >
-  <div class="">
-    <header class="mx-auto max-w-[1200px] px-6 pb-10 pt-24">
-      <h1 class="m-0 text-display">Send a message</h1>
-      <p class="mt-5 max-w-[54ch] text-body text-fg-dim">
-        Prefer talking? <a href="/book" data-track="book_click" data-track-label="contact" class="text-accent underline decoration-1 underline-offset-4">Book a call</a> instead —
-        it's usually faster. Either way you get a reply within one business day.
+  <div class="mx-auto grid max-w-[1200px] gap-12 px-6 pb-24 pt-16 lg:grid-cols-[1fr_1.25fr] lg:gap-20 lg:pb-28 lg:pt-20">
+    <div>
+      <h1 class="m-0 text-display">Contact us</h1>
+      <p class="mt-5 max-w-[44ch] text-body text-fg-dim">
+        Call, email or send a message. Dennis replies within one business day.
       </p>
-    </header>
-  </div>
 
-  <div class="mx-auto max-w-[1200px] px-6 pb-24">
-    <form data-contact-form action={FORMSPREE} method="POST" class="flex max-w-[720px] flex-col gap-6" novalidate>
-      <div class="grid gap-6 sm:grid-cols-2">
-        <label class="flex flex-col gap-2">
-          <span class="label-caps">your name</span>
-          <input type="text" name="name" required autocomplete="name" class="field" />
-        </label>
-        <label class="flex flex-col gap-2">
-          <span class="label-caps">business</span>
-          <input type="text" name="business" autocomplete="organization" class="field" />
-        </label>
+      <dl class="ways">
+        <div>
+          <dt>Phone</dt>
+          <dd><a href={contact.phoneLink} data-track="phone_click" data-track-label="contact">{contact.phone}</a></dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd><a href={`mailto:${contact.email}`} data-track="email_click" data-track-label="contact">{contact.email}</a></dd>
+        </div>
+      </dl>
+
+      <p class="mb-4 mt-10 text-body text-fg-dim">Want to pick a time instead?</p>
+      <a href="/book" class="btn btn--quiet" data-track="book_click" data-track-label="contact">Book a call</a>
+    </div>
+
+    <form data-contact-form action={FORMSPREE} method="POST" class="form">
+      <h2 class="m-0 text-title">Send a message</h2>
+      <div class="pair">
+        <label><span>Your name</span><input type="text" name="name" required autocomplete="name" class="field" /></label>
+        <label><span>Business <small>(optional)</small></span><input type="text" name="business" autocomplete="organization" class="field" /></label>
       </div>
-      <div class="grid gap-6 sm:grid-cols-2">
-        <label class="flex flex-col gap-2">
-          <span class="label-caps">email</span>
-          <input type="email" name="email" required autocomplete="email" class="field" />
-        </label>
-        <label class="flex flex-col gap-2">
-          <span class="label-caps">phone <span class="normal-case tracking-normal">(optional)</span></span>
-          <input type="tel" name="phone" autocomplete="tel" class="field" />
-        </label>
+      <div class="pair">
+        <label><span>Email</span><input type="email" name="email" required autocomplete="email" class="field" /></label>
+        <label><span>Phone <small>(optional)</small></span><input type="tel" name="phone" autocomplete="tel" class="field" /></label>
       </div>
-      <label class="flex flex-col gap-2">
-        <span class="label-caps">what do you need</span>
+      <label>
+        <span>What do you need?</span>
         <select name="need" class="field">
-          <option value="new-site">A new website</option>
-          <option value="rebuild">A rebuild of an existing site</option>
-          <option value="marketing">Marketing & social media</option>
-          <option value="both">Site + marketing</option>
-          <option value="other">Something else</option>
+          <option value="A new website">A new website</option>
+          <option value="A rebuild of my website">A rebuild of my website</option>
+          <option value="Marketing and social media">Marketing and social media</option>
+          <option value="A website and marketing">A website and marketing</option>
+          <option value="Something else">Something else</option>
         </select>
       </label>
-      <label class="flex flex-col gap-2">
-        <span class="label-caps">the message</span>
-        <textarea name="message" rows="5" required class="field"></textarea>
-      </label>
+      <label><span>Message</span><textarea name="message" rows="5" required class="field"></textarea></label>
+      <input type="hidden" name="_subject" value="New message from thelinovagroup.com" />
       <!-- honeypot -->
       <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
 
-      <div>
-        <button type="submit" class="btn btn--primary">
-          Send the message
-        </button>
-      </div>
-
-      <p data-form-ok hidden class="m-0 border border-line p-4 text-caption text-fg">
-        Message sent. You'll hear back within one business day — check the
-        email you gave us.
-      </p>
-      <p data-form-err hidden class="m-0 border border-danger p-4 text-caption text-fg">
-        The message didn't go through. Try again, or email us from your own
-        mail app — or book a call instead.
-      </p>
+      <button type="submit" class="btn btn--primary">Send message</button>
+      <p class="note" role="status" data-form-note></p>
     </form>
   </div>
 </BaseLayout>
 
 <script>
+  import { contact } from '../data/site';
+
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   if (form) {
-    const ok = form.querySelector<HTMLElement>('[data-form-ok]');
-    const err = form.querySelector<HTMLElement>('[data-form-err]');
+    const note = form.querySelector<HTMLElement>('[data-form-note]')!;
+    const button = form.querySelector<HTMLButtonElement>('button')!;
+    const label = button.textContent;
+    const say = (text: string, tone = '') => {
+      note.textContent = text;
+      note.dataset.tone = tone;
+    };
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!form.reportValidity()) return;
-      ok!.hidden = true;
-      err!.hidden = true;
+      if (button.disabled) return;
+      say('');
+      button.disabled = true;
+      button.textContent = 'Sending…';
       try {
         const res = await fetch(form.action, {
           method: 'POST',
@@ -98,11 +93,49 @@ const FORMSPREE = 'https://formspree.io/f/xeepbppp';
         });
         if (!res.ok) throw new Error(String(res.status));
         form.reset();
-        ok!.hidden = false;
+        say("Message sent. You'll hear back within one business day.", 'done');
         (window as unknown as { linovaTrack?: (n: string, p?: object) => void }).linovaTrack?.('form_submit', { form: 'contact' });
       } catch {
-        err!.hidden = false;
+        // What they typed stays in the form.
+        say(`Your message didn't go through. Try again, or call ${contact.phone} or email ${contact.email}.`, 'error');
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
       }
     });
   }
 </script>
+
+<style>
+  .ways { display: grid; gap: 1.5rem; margin: 2.5rem 0 0; }
+  .ways dt { font-size: var(--text-caption); color: var(--color-fg-dim); }
+  .ways dd { margin: 0; }
+  .ways a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-fg);
+    text-decoration: underline;
+    text-decoration-color: var(--color-gold);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.3em;
+    font-variant-numeric: tabular-nums;
+  }
+  .form { display: grid; gap: 1.35rem; align-content: start; padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); background: var(--color-ground-soft); border-radius: var(--radius-frame); }
+  .pair { display: grid; gap: 1.35rem; }
+  .form label { display: grid; gap: 0.45rem; align-content: start; }
+  .form label > span { font-size: 1rem; font-weight: 500; }
+  .form small { font-size: 0.9375rem; font-weight: 400; color: var(--color-fg-dim); }
+  .form textarea { resize: vertical; }
+  .form button { justify-self: start; min-width: 10.5rem; }
+  .form button:disabled { opacity: 0.7; cursor: default; }
+  .note { margin: 0; min-height: 1.5em; line-height: 1.5; }
+  .note[data-tone='done'] { font-weight: 600; }
+  .note[data-tone='error'] { color: var(--color-danger); }
+  @media (hover: hover) and (pointer: fine) { .ways a:hover { text-decoration-color: var(--color-fg); } }
+  @media (min-width: 640px) { .pair { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 639px) { .form button { justify-self: stretch; } }
+</style>

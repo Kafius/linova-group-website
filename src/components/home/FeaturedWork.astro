@@ -1,0 +1,62 @@
+---
+// One client, shown large, with the rest a click away on /work. To feature
+// someone else, change `client` and the two pictures. (SelectedWork.astro is
+// the longer list this replaced.)
+import { Image } from 'astro:assets';
+import home from '../../assets/work/featured/macao-london-home.jpg';
+import menu from '../../assets/work/featured/macao-london-menu.jpg';
+
+const client = {
+  name: 'Macao Imperial Tea London',
+  about: 'A bubble tea and dimsum shop in London, Ontario. We rebuilt their website in December 2026, and we design their social media posts.',
+  url: 'https://www.macaoimperialtealondon.com',
+  did: [
+    'Full menu with photos and prices',
+    "The day's special on the homepage",
+    'Buttons for Uber Eats, DoorDash and pickup calls',
+    'Social media posts and weekly deal posters',
+  ],
+};
+---
+
+<section class="bg-ground-soft" aria-labelledby="work-h">
+  <div class="mx-auto max-w-[1200px] px-6 py-20 lg:py-28">
+    <a href={client.url} target="_blank" rel="noopener" class="shots" tabindex="-1" aria-hidden="true" data-track="client_site_click" data-track-label="home_macao">
+      <Image src={home} alt="" widths={[640, 1000, 1500, 2160]} sizes="(min-width: 1200px) 1010px, 92vw" class="wide" loading="lazy" />
+      <Image src={menu} alt="" widths={[240, 480, 780]} sizes="(min-width: 1024px) 270px, 32vw" class="phone" loading="lazy" />
+    </a>
+
+    <div class="words">
+      <div>
+        <p class="m-0 text-body text-fg-dim">Case study</p>
+        <h2 id="work-h" class="m-0 mt-1 text-display">{client.name}</h2>
+        <p class="mt-5 max-w-[46ch] text-body text-fg-dim">{client.about}</p>
+      </div>
+      <div>
+        <ul class="did" role="list">
+          {client.did.map((d) => <li><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5 6 12l7.5-8" /></svg>{d}</li>)}
+        </ul>
+        <div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+          <a href="/work" class="btn btn--primary" data-track="more_work_click" data-track-label="home">See more case studies</a>
+          <a href={client.url} target="_blank" rel="noopener" class="text-link">Visit their website<span class="sr-only"> (opens in a new tab)</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .shots { position: relative; display: block; padding: 0 0 7% 0; }
+  .wide { display: block; width: 92%; height: auto; border-radius: var(--radius-frame); box-shadow: 0 30px 60px -36px rgb(20 20 60 / 0.55); }
+  .phone { position: absolute; right: 0; bottom: 0; width: 27%; height: auto; border: clamp(4px, 0.6vw, 8px) solid #17173f; border-radius: clamp(14px, 2.4vw, 32px); box-shadow: 0 26px 50px -22px rgb(20 20 60 / 0.6); }
+  .words { display: grid; gap: 2rem; margin-top: 2.5rem; }
+  .did { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; font-weight: 500; }
+  .did li { display: grid; grid-template-columns: 16px 1fr; gap: 0.7rem; line-height: 1.45; }
+  .did svg { margin-top: 0.25rem; color: var(--color-accent); }
+  @media (min-width: 1024px) {
+    .phone { width: 23%; }
+    .shots { padding-bottom: 4%; }
+    .words { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 4rem; margin-top: 3.25rem; }
+    .did { padding-top: 0.6rem; }
+  }
+</style>

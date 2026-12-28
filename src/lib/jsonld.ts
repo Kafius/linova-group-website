@@ -1,6 +1,6 @@
 // JSON-LD builders — typed, assembled per page, injected by BaseLayout.
 
-import { site } from '../data/site';
+import { contact, site } from '../data/site';
 
 type JsonLd = Record<string, unknown>;
 
@@ -21,6 +21,8 @@ export function localBusiness(): JsonLd {
     '@type': 'ProfessionalService',
     name: site.name,
     url: site.url,
+    telephone: contact.phoneLink.replace('tel:', ''),
+    email: contact.email,
     image: `${site.url}${site.logo}`,
     description: site.description,
     address: {

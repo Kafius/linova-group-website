@@ -1,0 +1,103 @@
+---
+// The five website plans side by side. Their checklists follow the industry.
+import PaySwitch from './PaySwitch.astro';
+import { basicPageOpen, money, plans, yearlyOff, yearlyPerMonth } from '../../data/plans';
+import { cardLines, linesFor } from '../../data/industryPlans';
+
+interface Props {
+  lines: keyof typeof cardLines;
+  /** Industry slug, passed on to the booking page. */
+  industry?: string;
+  intro: string;
+}
+const { lines, industry, intro } = Astro.props;
+const from = industry ? `&for=${industry}` : '';
+---
+
+<section id="plans" class="bg-ground-soft" aria-labelledby="plans-h">
+  <div class="mx-auto max-w-[1200px] px-6 py-20 lg:py-24">
+      <h2 id="plans-h" class="m-0 text-display">Website Plans</h2>
+      <p class="mb-7 mt-5 max-w-[60ch] text-body text-fg-dim">{intro}</p>
+      <PaySwitch name="pay-plans" />
+
+      <ul class="cards">
+        {plans.map((p, i) => {
+          const online = p.selfServe && basicPageOpen;
+          return (
+            <li class="card">
+              <div class="top">
+              <h3 class="name">{p.name}</h3>
+              <p class="price by-month"><span class="amount">{money(p.price.monthly)}</span> a month<br />Cancel any time</p>
+              <p class="price by-year"><span class="amount">{money(yearlyPerMonth(p))}</span> a month, <b>{yearlyOff}% off</b><br />Billed {money(p.price.yearly)} a year</p>
+              {online
+                ? <a class="btn btn--primary btn--sm" href="/start" data-pay-link data-track="basic_page_click" data-track-label="plans">Build your page</a>
+                : <a class="btn btn--primary btn--sm" href={`/book?plan=${p.id}${from}`} data-pay-link data-track="book_click" data-track-label={`plans_${p.id}`} aria-label={`Book a call about the ${p.name} plan`}>Book a call</a>}
+              <a class="buy" href={online ? '/start?pay=once' : `/book?plan=${p.id}${from}&pay=once`} data-track={online ? 'basic_page_click' : 'book_click'} data-track-label={`plans_${p.id}_buy`} aria-label={`Buy it for ${money(p.price.once)}: ${p.name}`}>Buy it for {money(p.price.once)}</a>
+              </div>
+              <div class="adds">
+                <h4>{i ? `${plans[i - 1].name}, plus` : 'What you get'}</h4>
+                <ul role="list">
+                  {linesFor(p, lines).map((line) => (
+                    <li><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5 6 12l7.5-8" /></svg>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p class="mt-6 text-caption text-fg-dim">Every plan is the same website whichever way you pay. Prices are in Canadian dollars, plus HST. {basicPageOpen ? 'You set up the Basic Page yourself and see it before you pay. The other plans start' : 'Every plan starts'} with a 20-minute call.</p>
+  </div>
+</section>
+
+<style>
+  .cards { display: grid; gap: 1rem; margin: 1.75rem 0 0; padding: 0; list-style: none; }
+  .card {
+    padding: 1.5rem 1.25rem 1.75rem;
+    background: var(--color-ground);
+    border-radius: var(--radius-frame);
+    box-shadow: 0 1px 2px rgb(16 16 52 / 0.06), 0 10px 24px -14px rgb(16 16 52 / 0.22);
+  }
+  .top { display: flex; flex-direction: column; }
+  .name { margin: 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; }
+  .price { margin: 1.25rem 0; line-height: 1.6; font-size: var(--text-caption); color: var(--color-fg-dim); }
+  .amount { display: block; margin-bottom: 0.2rem; font-size: 2.125rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: var(--color-fg); font-variant-numeric: tabular-nums; }
+  .price b { font-weight: 600; color: var(--color-accent); }
+
+  .buy {
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    min-height: 44px;
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-fg);
+    text-decoration: underline;
+    text-decoration-color: var(--color-gold);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.3em;
+  }
+  .adds { margin-top: 0.75rem; padding-top: 1.25rem; border-top: 1px solid var(--color-line); }
+  .adds h4 { margin: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
+  .adds ul { display: grid; gap: 0.7rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+  .adds li { display: grid; grid-template-columns: 14px 1fr; gap: 0.6rem; font-size: 0.9375rem; line-height: 1.4; color: var(--color-fg-dim); }
+  .adds svg { margin-top: 0.22rem; color: var(--color-accent); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .buy:hover { text-decoration-color: var(--color-fg); }
+  }
+  /* Tablets: three plans, then two, with no empty corner. Side by side, every
+     line of the lists shares a row, so the same detail lines up across plans. */
+  @media (min-width: 720px) {
+    .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.7rem 1rem; }
+    .card { display: grid; grid-row: span 12; grid-template-rows: subgrid; grid-column: span 2; margin-bottom: 0.3rem; }
+    .card:nth-child(n + 4) { grid-column: span 3; }
+    .adds, .adds ul { display: contents; }
+    .adds h4 { margin-top: 0.1rem; padding-top: 1.25rem; border-top: 1px solid var(--color-line); }
+  }
+  @media (min-width: 1080px) {
+    .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 0.75rem; }
+    .card, .card:nth-child(n + 4) { grid-column: auto; }
+  }
+</style>

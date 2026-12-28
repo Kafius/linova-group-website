@@ -21,7 +21,8 @@ import mta from '../assets/clients/mta-logo.jpg';
 export interface Client {
   name: string;
   logo: ImageMetadata;
-  url: string;
+  /** Leave out until the site is live; the logo then shows without a link. */
+  url?: string;
   /** stacked/crest logos need the taller slot to read at the same weight */
   logoHeight: 'base' | 'tall';
   /** link into a vertical where one applies */
@@ -36,7 +37,7 @@ export const clients: Client[] = [
   { name: 'Markham Taekwondo Academy', logo: mta, url: 'https://www.markhamtaekwondo.com', logoHeight: 'base', industrySlug: 'schools' },
   { name: 'Global Music Solutions', logo: gms, url: 'https://www.globalmusicsolutions.ca', logoHeight: 'base', industrySlug: 'schools' },
   { name: 'EasyCare Trans', logo: easycare, url: 'https://www.ecaretransinc.com', logoHeight: 'tall', industrySlug: 'transport' },
-  { name: 'GT Payments', logo: gtpayments, url: 'https://gtpayments.ca', logoHeight: 'base' },
-  { name: 'GT Legacy', logo: gtlegacy, url: 'https://gtlegacy.com', logoHeight: 'tall' },
+  { name: 'GT Payments', logo: gtpayments, logoHeight: 'base' },
+  { name: 'GT Legacy', logo: gtlegacy, logoHeight: 'tall' },
   { name: 'Dataverse', logo: dataverse, url: 'https://www.dataverse.ph', logoHeight: 'base' },
 ];

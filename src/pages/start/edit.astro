@@ -1,0 +1,15 @@
+---
+// /start/edit#<private link>: change a page that is already online. No
+// analytics here, because the address holds the customer's private link.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Builder from '../../components/basic-page/Builder.astro';
+---
+
+<BaseLayout title="Edit your page | The Linova Group" description="Change the details, pictures and look of your Basic Page." noindex analytics={false}>
+  <div data-loading class="mx-auto max-w-[1200px] px-6 pb-24 pt-24">
+    <h1 class="m-0 text-title">Opening your page…</h1>
+    <p class="mt-4 max-w-[54ch] text-body text-fg-dim">This takes a few seconds.</p>
+    <p class="mt-6"><a class="text-link" href="/contact">Send us a message</a></p>
+  </div>
+  <Builder mode="edit" />
+</BaseLayout>

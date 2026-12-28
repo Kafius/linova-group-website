@@ -2,10 +2,14 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/home/Hero.astro';
 import ClientLogos from '../components/home/ClientLogos.astro';
-import ServicesList from '../components/home/ServicesList.astro';
-import SelectedWork from '../components/home/SelectedWork.astro';
-import IndustryDirectory from '../components/home/IndustryDirectory.astro';
-import SiteSystems from '../components/home/SiteSystems.astro';
+import PromoBand from '../components/home/PromoBand.astro';
+import ByIndustry from '../components/home/ByIndustry.astro';
+import Outcomes from '../components/home/Outcomes.astro';
+import AllInOne from '../components/home/AllInOne.astro';
+import HowItWorks from '../components/home/HowItWorks.astro';
+import PlansTeaser from '../components/home/PlansTeaser.astro';
+import Questions from '../components/home/Questions.astro';
+import FeaturedWork from '../components/home/FeaturedWork.astro';
 import GoogleReviews from '../components/proof/GoogleReviews.astro';
 import FounderNote from '../components/home/FounderNote.astro';
 import CloseBand from '../components/shell/CloseBand.astro';
@@ -19,11 +23,16 @@ import { site } from '../data/site';
 >
   <Hero />
   <ClientLogos />
-  <ServicesList />
-  <SelectedWork />
-  <IndustryDirectory />
-  <SiteSystems />
+  <PromoBand />
+  <ByIndustry />
+  <Outcomes />
+  {/* Clover machine section goes here, right after "Take orders and bookings". */}
+  <AllInOne />
+  <FeaturedWork />
   <GoogleReviews />
+  <HowItWorks />
+  <PlansTeaser />
+  <Questions />
   <FounderNote />
   <CloseBand />
 </BaseLayout>

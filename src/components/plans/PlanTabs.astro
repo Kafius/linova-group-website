@@ -1,0 +1,22 @@
+---
+// Websites / Marketing, at the top of every plans page.
+interface Props { current: 'websites' | 'marketing' }
+const { current } = Astro.props;
+const tabs = [
+  { id: 'websites', label: 'Websites', href: '/plans' },
+  { id: 'marketing', label: 'Marketing', href: '/plans/marketing' },
+];
+---
+
+<nav aria-label="Kinds of plans">
+  <ul>
+    {tabs.map((t) => <li><a href={t.href} aria-current={t.id === current ? 'page' : undefined}>{t.label}</a></li>)}
+  </ul>
+</nav>
+
+<style>
+  ul { display: flex; gap: 1.75rem; margin: 0 0 2.25rem; padding: 0; border-bottom: 1px solid var(--color-line); list-style: none; }
+  a { display: flex; align-items: center; min-height: 48px; margin-bottom: -1px; border-bottom: 2px solid transparent; font-weight: 600; color: var(--color-fg-dim); text-decoration: none; transition: color 160ms ease; }
+  a[aria-current] { border-color: var(--color-gold); color: var(--color-fg); }
+  @media (hover: hover) and (pointer: fine) { a:hover { color: var(--color-fg); } }
+</style>

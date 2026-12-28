@@ -25,12 +25,12 @@ import { nav } from '../../data/site';
     </a>
 
     <nav aria-label="Main">
-      <ul class="hidden items-center gap-8 md:flex">
+      <ul class="hidden items-center gap-6 md:flex lg:gap-9">
         {nav.links.map((link) => (
           <li>
             <a
               href={link.href}
-              class="nav-link" aria-current={Astro.url.pathname.startsWith(link.href) ? 'page' : undefined}
+              class="nav-link whitespace-nowrap" aria-current={Astro.url.pathname.startsWith(link.href) ? 'page' : undefined}
             >
               {link.label}
             </a>

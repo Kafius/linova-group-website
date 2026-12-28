@@ -1,0 +1,104 @@
+---
+// /plans/marketing: posting plans, management plans and single designs.
+// Prices and lists live in src/data/marketingPlans.ts.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CloseBand from '../../components/shell/CloseBand.astro';
+import PlanTabs from '../../components/plans/PlanTabs.astro';
+import { managementPlans, oneOffs, postingPlans } from '../../data/marketingPlans';
+import { breadcrumbs } from '../../lib/jsonld';
+
+const complete = managementPlans.at(-1)!;
+const groups = [
+  { id: 'posting', heading: 'Posting plans', text: 'We design your posts. You put them up, or add a management plan and we do it.', plans: postingPlans },
+  { id: 'management', heading: 'Management plans', text: `We run your accounts for you. Complete with ${postingPlans[0].name} is $${complete.price + postingPlans[0].price} a month.`, plans: managementPlans },
+];
+const answers: [string, string][] = [
+  ['Can I cancel?', "Yes. Plans go month to month. Give us 30 days' written notice to stop."],
+  ['How fast do you reply to customers?', 'Within one business day. Replies to bad reviews go to you for approval first.'],
+  ['What do you need from me?', 'Photos, promotions, your logo and access to your accounts.'],
+  ['Does management include new designs?', 'No. Pick a posting plan, or order designs one at a time.'],
+];
+---
+
+<BaseLayout
+  title="Marketing plans and prices | The Linova Group"
+  description={`Social media posts from $${postingPlans[0].price} a month, and Google profile, website and social media management from $${managementPlans[0].price} a month.`}
+  jsonLd={[breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Plans', path: '/plans' }, { name: 'Marketing', path: '/plans/marketing' }])]}
+>
+  <header class="mx-auto max-w-[1200px] px-6 pb-14 pt-6">
+    <PlanTabs current="marketing" />
+    <h1 class="m-0 text-display">Marketing Plans</h1>
+    <p class="mt-5 max-w-[60ch] text-body text-fg-dim">Pick a posting plan, a management plan, or one of each.</p>
+  </header>
+
+  <div class="bg-ground-soft">
+    <div class="mx-auto grid max-w-[1200px] gap-16 px-6 py-16 lg:gap-20 lg:py-20">
+      {groups.map((g) => (
+        <section aria-labelledby={`${g.id}-h`}>
+          <h2 id={`${g.id}-h`} class="m-0 text-title">{g.heading}</h2>
+          <p class="mt-3 max-w-[60ch] text-body text-fg-dim">{g.text}</p>
+          <ul class="cards" data-count={g.plans.length}>
+            {g.plans.map((p) => (
+              <li class="card">
+                <div class="top">
+                  <h3>{p.name}</h3>
+                  <p class="price"><span>${p.price}</span> a month<br /><b>{p.note}</b></p>
+                  <a class="btn btn--primary btn--sm" href={`/book?plan=${p.id}`} data-track="book_click" data-track-label={`marketing_${p.id}`} aria-label={`Book a call about the ${p.name} plan`}>Book a call</a>
+                </div>
+                <ul role="list">
+                  {p.includes.map((line) => (
+                    <li><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5 6 12l7.5-8" /></svg>{line}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <section class="mx-auto max-w-[1200px] px-6 py-16 lg:py-20" aria-labelledby="single-h">
+    <h2 id="single-h" class="m-0 text-title">One at a time</h2>
+    <p class="mt-3 max-w-[60ch] text-body text-fg-dim">No plan needed. You pay once for each.</p>
+    <dl class="singles">
+      {oneOffs.map((o) => <div><dt>{o.name}<span>{o.detail}</span></dt><dd>${o.price}</dd></div>)}
+    </dl>
+    <p class="mt-6 text-caption text-fg-dim">Prices are in Canadian dollars, plus HST.</p>
+
+    <h2 class="sr-only">Common questions</h2>
+    <dl class="mb-0 mt-14 grid gap-x-16 gap-y-10 border-t border-line pt-12 sm:grid-cols-2">
+      {answers.map(([q, a]) => <div><dt class="text-heading font-semibold">{q}</dt><dd class="m-0 mt-2 max-w-[48ch] text-body text-fg-dim">{a}</dd></div>)}
+    </dl>
+  </section>
+
+  <CloseBand heading="Not sure which one?" text="Tell us what you post now and what you want more of. We'll point you to the smallest plan that does it." track="marketing_close" />
+</BaseLayout>
+
+<style>
+  .cards { display: grid; gap: 1rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+  .card { padding: 1.5rem 1.25rem 1.75rem; background: var(--color-ground); border-radius: var(--radius-frame); box-shadow: 0 1px 2px rgb(16 16 52 / 0.06), 0 10px 24px -14px rgb(16 16 52 / 0.22); }
+  .top { display: flex; flex-direction: column; }
+  .card h3 { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+  .price { margin: 1rem 0 1.25rem; font-size: var(--text-caption); line-height: 1.6; color: var(--color-fg-dim); font-variant-numeric: tabular-nums; }
+  .price span { display: block; margin-bottom: 0.2rem; font-size: 2.125rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: var(--color-fg); }
+  .price b { font-weight: 600; color: var(--color-accent); }
+  .top .btn { margin-top: auto; }
+  .card ul { display: grid; align-content: start; gap: 0.7rem; margin: 1.5rem 0 0; padding: 1.25rem 0 0; border-top: 1px solid var(--color-line); list-style: none; }
+  .card li { display: grid; grid-template-columns: 14px 1fr; gap: 0.6rem; font-size: 0.9375rem; line-height: 1.4; color: var(--color-fg-dim); }
+  .card svg { margin-top: 0.22rem; color: var(--color-accent); }
+
+  .singles { margin: 1.75rem 0 0; border-top: 1px solid var(--color-line); }
+  .singles div { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; padding: 1.1rem 0; border-bottom: 1px solid var(--color-line); }
+  .singles dt { font-weight: 600; }
+  .singles span { display: block; margin-top: 0.15rem; font-weight: 400; color: var(--color-fg-dim); }
+  .singles dd { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+
+  /* Side by side, names, prices and buttons share a row. */
+  @media (min-width: 640px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+    .cards[data-count='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1080px) { .cards[data-count='4'] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

@@ -1,44 +1,61 @@
 ---
-// Selected case studies. The hero already shows the sites large, so this
-// section is about what was built: the headline, the summary, and what
-// shipped, all read from the same source as /work.
+// Client sites: what was built and what shipped. Case studies come from the
+// same source as /work; `live` holds clients without a written case study.
 import { Image } from 'astro:assets';
+import mta from '../../assets/work/work-mta.png';
 import { fetchCaseStudies } from '../../lib/caseStudies';
 
 const studies = (await fetchCaseStudies()).filter((s) => s.featured).slice(0, 3);
+const live = [
+  {
+    client: 'Markham Taekwondo Academy',
+    title: 'Class schedule, programs and trials in one place',
+    summary: 'A website for a taekwondo school in Markham. Families can check the schedule, compare programs and ask about a trial, and students can review what they learn in class.',
+    image: mta,
+    url: 'https://www.markhamtaekwondo.com',
+    shipped: ['Class schedule', 'Program pages', 'Trial program', 'Practice pages for students'],
+  },
+];
+const rows = [
+  ...studies.map((s) => ({ client: s.client, title: s.title, summary: s.summary, image: s.image, thumb: s.thumbUrl ?? s.imageUrl, href: `/work/${s.slug}`, out: false, shipped: s.shipped.slice(0, 4).map((i) => i.what) })),
+  ...live.map((l) => ({ ...l, thumb: undefined, href: l.url, out: true })),
+];
 ---
 
 <section class="bg-ground-soft" aria-labelledby="work-h">
   <div class="mx-auto max-w-[1200px] px-6 py-20 lg:py-28">
     <div class="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3">
       <h2 id="work-h" class="m-0 text-display">What we built, and why.</h2>
-      <a href="/work" class="text-link">All case studies</a>
+      <a href="/work" class="text-link">See all case studies</a>
     </div>
 
     <ul class="m-0 mt-12 list-none p-0 lg:mt-16">
-      {studies.map((study) => (
+      {rows.map((row) => {
+        const out = row.out ? { target: '_blank', rel: 'noopener' } : {};
+        return (
         <li class="study">
-          <a href={`/work/${study.slug}`} class="study__media" tabindex="-1" aria-hidden="true">
-            {study.image ? (
-              <Image src={study.image} alt="" widths={[480, 800, 1120]} sizes="(min-width: 1024px) 460px, 92vw" class="study__img" loading="lazy" />
-            ) : (study.thumbUrl ?? study.imageUrl) ? (
-              <img src={study.thumbUrl ?? study.imageUrl} alt="" width="1424" height="890" class="study__img" loading="lazy" />
+          <a href={row.href} class="study__media" tabindex="-1" aria-hidden="true" {...out}>
+            {row.image ? (
+              <Image src={row.image} alt="" widths={[480, 800, 1120]} sizes="(min-width: 1024px) 460px, 92vw" class="study__img" loading="lazy" />
+            ) : row.thumb ? (
+              <img src={row.thumb} alt="" width="1424" height="890" class="study__img" loading="lazy" />
             ) : null}
           </a>
           <div>
-            <p class="m-0 text-caption font-medium text-fg-dim">{study.client}</p>
+            <p class="m-0 text-caption font-medium text-fg-dim">{row.client}</p>
             <h3 class="m-0 mt-1 text-title">
-              <a href={`/work/${study.slug}`} class="study__link">{study.title}</a>
+              <a href={row.href} class="study__link" {...out}>{row.title}{row.out && <span class="sr-only"> (opens their website)</span>}</a>
             </h3>
-            <p class="mt-4 max-w-[60ch] text-body text-fg-dim">{study.summary}</p>
-            {study.shipped.length > 0 && (
+            <p class="mt-4 max-w-[60ch] text-body text-fg-dim">{row.summary}</p>
+            {row.shipped.length > 0 && (
               <ul class="study__shipped" aria-label="What shipped">
-                {study.shipped.slice(0, 4).map((item) => <li>{item.what}</li>)}
+                {row.shipped.map((item) => <li>{item}</li>)}
               </ul>
             )}
           </div>
         </li>
-      ))}
+        );
+      })}
     </ul>
   </div>
 </section>
