@@ -65,14 +65,14 @@ export const featureGroups: FeatureGroup[] = [
   },
   {
     id: 'selling',
-    photoFile: 'payments',
+    photoFile: 'shop',
     name: 'selling',
     blurb:
       "Anything you charge for, paid for on the site — through the tools you already use.",
     photo: {
       subject:
-        "Hands at a counter taking a card payment beside a wrapped order waiting for pickup. Tight crop, no faces needed.",
-      alt: "A bank card being tapped on a countertop payment terminal in a shop",
+        "Stock on the rails of a small shop, no brand of card machine in view.",
+      alt: "Someone looking through clothes on the rails of a small shop",
     },
     features: [
       { name: 'Storefront', detail: 'stock that matches the shelf' },

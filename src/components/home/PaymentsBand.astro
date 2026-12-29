@@ -1,0 +1,32 @@
+---
+import OrderScene from '../payments/OrderScene.astro';
+import { gtPayments } from '../../data/payments';
+const points = [
+  'Clover or Square, whichever suits your business',
+  'Website orders show up on your machine',
+  'Set up for you, with help on the phone day or night',
+];
+---
+
+<section data-ground="dark" class="bg-ground" aria-labelledby="pay-h">
+  <div class="mx-auto grid max-w-[1200px] items-center gap-12 px-6 py-20 lg:grid-cols-[1fr_1.15fr] lg:gap-[4.5rem] lg:py-28">
+    <div>
+      <h2 id="pay-h" class="m-0 text-display">Payment processing</h2>
+      <p class="mt-5 max-w-[46ch] text-body text-fg-dim">Take cards in your shop and online. We connect your website, and our partner {gtPayments.name} looks after the machine.</p>
+      <ul class="points" role="list">
+        {points.map((p) => <li><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5 6 12l7.5-8" /></svg>{p}</li>)}
+      </ul>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={gtPayments.url} target="_blank" rel="noopener" class="btn btn--primary" data-track="gt_payments_click" data-track-label="home">See rates at {gtPayments.name}<span class="sr-only"> (opens in a new tab)</span></a>
+        <a href="/book?plan=payments" class="btn btn--quiet" data-track="book_click" data-track-label="home_payments">Book a call</a>
+      </div>
+    </div>
+    <OrderScene />
+  </div>
+</section>
+
+<style>
+  .points { display: grid; gap: 0.7rem; margin: 1.6rem 0 0; padding: 0; list-style: none; }
+  .points li { display: grid; grid-template-columns: 16px 1fr; gap: 0.7rem; line-height: 1.45; }
+  .points svg { margin-top: 0.25rem; color: var(--color-gold); }
+</style>

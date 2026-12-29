@@ -1,0 +1,90 @@
+---
+// An order placed on a website, arriving on the machine and printing. Drawn
+// here: a generic handheld terminal, not a picture of a real product.
+---
+
+<div class="scene" data-order-scene aria-hidden="true">
+  <p class="tag">Example</p>
+
+  <div class="stage">
+  <div class="phone">
+    <p class="site">Your website</p>
+    <p class="h">Your order</p>
+    <p class="row"><span>2 × Chicken plate</span><span>$29.00</span></p>
+    <p class="row"><span>1 × Iced tea</span><span>$3.50</span></p>
+    <p class="row sub"><span>HST</span><span>$4.23</span></p>
+    <p class="row total"><span>Total</span><span>$36.73</span></p>
+    <p class="pay">Pay for pickup</p>
+  </div>
+
+  <div class="machine">
+    <div class="slip" data-slip>
+      <p><b>Order 27</b></p>
+      <p>2 × Chicken plate</p>
+      <p>1 × Iced tea</p>
+      <p>Pickup 12:30</p>
+    </div>
+    <div class="body">
+      <div class="screen">
+        <div data-alert>
+          <p class="new">New online order</p>
+          <p class="big">$36.73</p>
+          <p class="paid">Paid</p>
+          <p class="when">Pickup 12:30</p>
+        </div>
+      </div>
+      <span class="bar"></span>
+    </div>
+  </div>
+  </div>
+</div>
+
+<script>
+  import { animate, inView } from 'motion';
+  import { prefersReducedMotion } from '../../lib/motion';
+
+  // Plays once as it scrolls into view: the order lands, then the slip prints.
+  // Without this script the finished picture is simply there.
+  if (!prefersReducedMotion()) {
+    document.querySelectorAll<HTMLElement>('[data-order-scene]').forEach((scene) => {
+      if (scene.getBoundingClientRect().top < innerHeight) return;
+      const alert = scene.querySelector<HTMLElement>('[data-alert]')!;
+      const slip = scene.querySelector<HTMLElement>('[data-slip]')!;
+      alert.style.opacity = '0';
+      slip.style.transform = 'translateY(96%)';
+      inView(scene, () => {
+        animate(alert, { opacity: [0, 1], scale: [0.94, 1] }, { delay: 0.35, duration: 0.35, ease: [0.23, 1, 0.32, 1] });
+        animate(slip, { y: ['96%', '0%'] }, { delay: 0.85, duration: 0.9, ease: [0.3, 0.7, 0.3, 1] });
+      }, { amount: 0.55 });
+    });
+  }
+</script>
+
+<style>
+  .scene { position: relative; container-type: inline-size; display: grid; align-items: end; padding: 3.5rem 0 2.25rem; border-radius: var(--radius-frame); background: linear-gradient(160deg, #35357f, #1c1c4c); color: #1b1b4d; line-height: 1.45; }
+  p { margin: 0; }
+  .tag { position: absolute; top: 0.9rem; left: 1.25rem; font-size: 0.875rem; color: rgb(255 255 255 / 0.78); }
+  /* Everything inside is in em, sized from the box, so it scales as one picture. */
+  .stage { display: flex; align-items: flex-end; justify-content: center; gap: 1.4em; font-size: min(0.875rem, 3.2cqw); }
+  @container (min-width: 480px) { .stage { gap: 3em; } }
+
+  .phone { width: 15em; padding: 1.1em; border: 0.4em solid #0f0f2e; border-radius: 1.9em; background: #fff; box-shadow: 0 26px 44px -22px rgb(0 0 0 / 0.7); }
+  .site { padding-bottom: 0.75em; border-bottom: 1px solid #dfe1ee; color: #5a5c7d; }
+  .h { padding: 0.6em 0 0.3em; font-size: 1.28em; font-weight: 600; }
+  .row { display: flex; justify-content: space-between; gap: 0.5em; padding: 0.4em 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sub { color: #5a5c7d; }
+  .total { margin-top: 0.35em; padding-top: 0.75em; border-top: 1px solid #dfe1ee; font-weight: 600; }
+  .pay { margin-top: 1em; padding: 0.7em; border-radius: 0.6em; background: var(--color-gold); text-align: center; font-weight: 600; }
+
+  /* The slip comes out from behind the machine, so nothing shows below it. */
+  .machine { width: 13em; overflow: hidden; border-radius: 0 0 2.1em 2.1em; }
+  .slip { position: relative; width: 80%; margin: 0 auto -2px; padding: 1.1em 0.9em 1.2em; background: #fff; white-space: nowrap; clip-path: polygon(0 5px, 6% 0, 12% 5px, 18% 0, 24% 5px, 30% 0, 36% 5px, 42% 0, 48% 5px, 54% 0, 60% 5px, 66% 0, 72% 5px, 78% 0, 84% 5px, 90% 0, 96% 5px, 100% 0, 100% 100%, 0 100%); }
+  .slip p { font-size: 0.93em; }
+  .body { position: relative; z-index: 1; padding: 0.8em 0.8em 1em; border-radius: 1.4em 1.4em 2.1em 2.1em; background: linear-gradient(170deg, #fff, #d9dbe8); box-shadow: inset 0 -3px 0 #c3c6d8; }
+  .screen { display: grid; place-items: center; min-height: 13em; padding: 0.8em 0.4em; border-radius: 0.85em; background: #14143c; color: #fff; text-align: center; white-space: nowrap; }
+  .new { color: #d9dbf0; }
+  .big { padding: 0.2em 0; font-size: 1.85em; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+  .paid { display: inline-block; padding: 0.15em 0.8em; border-radius: 999px; background: var(--color-gold); color: #17173f; font-weight: 600; }
+  .when { padding-top: 0.7em; }
+  .bar { display: block; width: 34%; height: 0.36em; margin: 1em auto 0; border-radius: 9px; background: #b4b8cf; }
+</style>

@@ -1,0 +1,21 @@
+---
+// /services#payments: one short section that hands over to GT Payments.
+import { gtPayments } from '../../data/payments';
+---
+
+<section id="payments" data-ground="dark" class="payments bg-ground" aria-labelledby="pay-h">
+  <div class="mx-auto grid max-w-[1200px] items-center gap-8 px-6 py-14 lg:grid-cols-[1fr_auto] lg:gap-16 lg:py-16">
+    <div>
+      <h2 id="pay-h" class="m-0 text-title">Payment processing</h2>
+      <p class="mb-0 mt-4 max-w-[60ch] text-body text-fg-dim">Take cards in your shop and online with Clover or Square. Our partner {gtPayments.name} provides the machine, the rates and the support, and we connect it to your website.</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <a href={gtPayments.url} target="_blank" rel="noopener" class="btn btn--primary" data-track="gt_payments_click" data-track-label="services">Visit {gtPayments.name}<span class="sr-only"> (opens in a new tab)</span></a>
+      <a href="/book?plan=payments" class="btn btn--quiet" data-track="book_click" data-track-label="services_payments">Book a call</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .payments { scroll-margin-top: 4.5rem; }
+</style>

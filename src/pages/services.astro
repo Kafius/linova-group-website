@@ -3,6 +3,7 @@
 // Marketing and social carry the same weight as web (brief §1).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CloseBand from '../components/shell/CloseBand.astro';
+import PaymentsService from '../components/payments/PaymentsService.astro';
 import { services } from '../data/services';
 import { emphasize } from '../lib/emphasis';
 import PartsList from '../components/features/PartsList.astro';
@@ -13,7 +14,7 @@ import { breadcrumbs, service as serviceJsonLd } from '../lib/jsonld';
 
 <BaseLayout
   title="Services — The Linova Group"
-  description="Web design and development, marketing strategy, social media and content, brand design, and ongoing support — machine-fast builds, human-real marketing."
+  description="Web design and development, payment processing, marketing strategy, social media and content, brand design, and ongoing support — machine-fast builds, human-real marketing."
   jsonLd={[
     ...services.map((s) => serviceJsonLd(s.name, s.deck, s.slug)),
     breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }]),
@@ -31,15 +32,18 @@ import { breadcrumbs, service as serviceJsonLd } from '../lib/jsonld';
     </header>
   </div>
 
-  <div class="mx-auto max-w-[1200px] px-6 pb-24">
-    <ul class="m-0 list-none border-t border-line p-0">
-      {services.map((svc, i) => (
-        <li id={svc.slug} class="grid gap-8 border-b border-line py-12 lg:grid-cols-2 lg:gap-16">
-          {/* The mosaic swaps sides down the page. Five stacked rows with the
-              pictures all down one edge reads as a column of images next to a
-              column of text; alternating makes each group its own spread.
-              Order only — in the DOM the words still come first, so the
-              reading order and the tab order stay unchanged. */}
+  {/* Payments sit right after websites, because the two are sold together. */}
+  {[services.slice(0, 1), services.slice(1)].map((group, g) => (
+    <>
+    {g === 1 && <PaymentsService />}
+    <div class:list={['mx-auto max-w-[1200px] px-6', g === 1 && 'pt-6']}>
+    <ul class:list={['m-0 list-none p-0', g === 0 && 'border-t border-line']}>
+      {group.map((svc, n) => {
+        const i = n + g;
+        return (
+        <li id={svc.slug} class="group-row grid gap-8 py-12 lg:grid-cols-2 lg:gap-16">
+          {/* The pictures swap sides down the page. Order only: in the DOM the
+              words still come first, so reading and tab order don't change. */}
           <div class:list={[i % 2 === 1 && 'lg:order-2']}>
             <h2 class="m-0 text-title">{svc.name}</h2>
             <p class="mt-5 max-w-[52ch] text-body text-fg-dim" set:html={emphasize(svc.deck, svc.keywords)} />
@@ -57,9 +61,14 @@ import { breadcrumbs, service as serviceJsonLd } from '../lib/jsonld';
             <ServiceMosaic photos={svc.photos} />
           </div>
         </li>
-      ))}
+        );
+      })}
     </ul>
+    </div>
+    </>
+  ))}
 
+  <div class="mx-auto max-w-[1200px] px-6 pb-24">
     <!-- The full parts list the homepage only previews. Sits after the five
          service groups: by here a reader has decided they want detail. -->
     <div class="border-t border-line pt-16">
@@ -73,3 +82,7 @@ import { breadcrumbs, service as serviceJsonLd } from '../lib/jsonld';
     track="services"
   />
 </BaseLayout>
+
+<style>
+  .group-row + .group-row { border-top: 1px solid var(--color-line); }
+</style>
