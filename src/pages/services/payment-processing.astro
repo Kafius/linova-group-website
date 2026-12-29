@@ -3,7 +3,6 @@
 // prices here on purpose: GT's site is the one place those are kept.
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ServiceTabs from '../../components/services/ServiceTabs.astro';
 import PaymentsHero from '../../components/payments/PaymentsHero.astro';
 import CloseBand from '../../components/shell/CloseBand.astro';
 import { gtPayments } from '../../data/payments';
@@ -52,8 +51,7 @@ const steps = [
   description="Clover and Square card machines and payment processing for small businesses, with our partner GT Payments. Pay $0 in credit card fees on the Clover surcharge plan."
   jsonLd={[breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }, { name: page.name, path: page.href }])]}
 >
-  <ServiceTabs current="payments" />
-  <div class="pt-8 lg:pt-10"><PaymentsHero from="services" as="h1" /></div>
+  <PaymentsHero from="services" as="h1" />
 
   <section class="mx-auto max-w-[1200px] px-6 py-20 lg:py-24" aria-labelledby="which-h">
     <h2 id="which-h" class="m-0 text-display">Clover or Square</h2>

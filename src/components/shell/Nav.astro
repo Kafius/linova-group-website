@@ -36,6 +36,7 @@ const under: Record<string, readonly { href: string; name: string }[]> = { '/ser
               class="nav-link whitespace-nowrap" aria-current={Astro.url.pathname.startsWith(link.href) ? 'page' : undefined}
             >
               {link.label}
+              {under[link.href] && <svg class="nav-arrow" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" /></svg>}
             </a>
             {under[link.href] && (
               <ul class="nav-sub" aria-label={link.label}>
@@ -103,6 +104,8 @@ const under: Record<string, readonly { href: string; name: string }[]> = { '/ser
   .nav-link[aria-current='page'] { color: var(--color-fg); }
   /* Opens on hover or when tabbed into. A tap goes to /services, which lists the same three. */
   .nav-item { position: relative; }
+  .nav-arrow { display: inline-block; margin-left: 0.35rem; vertical-align: 0.02em; transition: transform 160ms var(--ease-out); }
+  .nav-item:focus-within .nav-arrow { transform: rotate(180deg); }
   .nav-sub {
     position: absolute;
     top: 100%;
@@ -139,6 +142,7 @@ const under: Record<string, readonly { href: string; name: string }[]> = { '/ser
   }
   @media (hover: hover) and (pointer: fine) {
     .nav-link:hover { color: var(--color-fg); }
+    .nav-item:hover .nav-arrow { transform: rotate(180deg); }
     .nav-item:hover .nav-sub { opacity: 1; visibility: visible; }
     .nav-sub a:hover { background: #f0f1f8; }
   }
