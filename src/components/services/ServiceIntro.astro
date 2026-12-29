@@ -1,0 +1,15 @@
+---
+// The top of the Websites and Marketing pages.
+interface Props { title: string; text: string; plans: { href: string; label: string }; note: string; track: string }
+const { title, text, plans, note, track } = Astro.props;
+---
+
+<header class="mx-auto max-w-[1200px] px-6 pb-14 pt-10 lg:pb-16 lg:pt-14">
+  <h1 class="m-0 text-display-xl">{title}</h1>
+  <p class="mt-5 max-w-[50ch] text-body text-fg-dim">{text}</p>
+  <div class="mt-8 flex flex-wrap items-center gap-3">
+    <a href={plans.href} class="btn btn--primary">{plans.label}</a>
+    <a href="/book" class="btn btn--quiet" data-track="book_click" data-track-label={track}>Book a call</a>
+  </div>
+  <p class="mb-0 mt-5 text-caption text-fg-dim">{note}</p>
+</header>

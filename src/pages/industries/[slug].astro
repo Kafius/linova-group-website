@@ -41,7 +41,7 @@ const category = getCategory(industry.category);
   title={industry.seo.title}
   description={industry.seo.description}
   jsonLd={[
-    service(`Web design & marketing for ${industry.name.toLowerCase()}`, industry.seo.description, industry.slug),
+    service(`Web design & marketing for ${industry.name.toLowerCase()}`, industry.seo.description, `/industries/${industry.slug}`),
     breadcrumbs([
       { name: 'Home', path: '/' },
       { name: 'Industries', path: '/industries' },

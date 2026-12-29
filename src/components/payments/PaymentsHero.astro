@@ -1,0 +1,113 @@
+---
+// Linova x GT Payments, on the homepage and /services/payment-processing. Machine photos
+// and the GT logo come from gtpayments.ca.
+//
+// The headline is true only on GT's surcharge plan, which is Clover only and
+// not allowed in Quebec. Keep the sentence under it if you change the headline.
+import { Image } from 'astro:assets';
+import linova from '../../assets/linova-logo-horizontal-white.png';
+import gt from '../../assets/payments/gt-payments-white.png';
+import flex from '../../assets/payments/clover-flex.png';
+import terminal from '../../assets/payments/square-terminal.png';
+import { gtPayments } from '../../data/payments';
+
+interface Props { from: string; as?: 'h1' | 'h2' }
+const { from, as: Heading = 'h2' } = Astro.props;
+const home = from === 'home';
+const does = [
+  { name: 'Card machines', line: 'Clover or Square, picked for your business and set up for you.' },
+  { name: 'Payments anywhere', line: 'At the counter, at the table, over the phone or on your website.' },
+  { name: 'Support', line: 'A person on the phone 24/7, and on-site help across the GTA.' },
+];
+---
+
+<section id="payments" data-ground="dark" class="pay bg-ground" aria-labelledby="pay-h">
+  <div class="mx-auto max-w-[1200px] px-6 py-16 lg:py-24">
+    <div class="top">
+      <div>
+        <p class="lockup">
+          <Image src={linova} alt="Linova" height={96} class="logo logo--linova" loading="lazy" />
+          <span aria-label="and" role="img">×</span>
+          <Image src={gt} alt="GT Payments" height={96} class="logo logo--gt" loading="lazy" />
+        </p>
+        <Heading id="pay-h" class="hook">Pay $0 in credit card fees</Heading>
+        <p class="lead">With Clover on {gtPayments.name}' surcharge plan, customers who pay by credit card cover the 2.4% fee instead of you. You only pay for debit, a few cents a sale.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={gtPayments.url} target="_blank" rel="noopener" class="btn btn--primary" data-track="gt_payments_click" data-track-label={from}>Visit {gtPayments.name}<span class="sr-only"> (opens in a new tab)</span></a>
+          {home
+            ? <a href="/services/payment-processing" class="btn btn--quiet">See how it works</a>
+            : <a href="/book?plan=payments" class="btn btn--quiet" data-track="book_click" data-track-label={`${from}_payments`}>Book a call</a>}
+        </div>
+      </div>
+
+      <ul class="machines" data-machines role="list">
+        <li class="flex-m">
+          <a href={gtPayments.clover} target="_blank" rel="noopener" data-track="gt_payments_click" data-track-label={`${from}_clover`}>
+            <Image src={flex} alt="Clover Flex, a white handheld card machine" widths={[240, 410]} sizes="(min-width: 1024px) 300px, 42vw" loading="lazy" />
+            <span>Clover<span class="sr-only"> machines (opens in a new tab)</span></span>
+          </a>
+        </li>
+        <li class="term-m">
+          <a href={gtPayments.square} target="_blank" rel="noopener" data-track="gt_payments_click" data-track-label={`${from}_square`}>
+            <Image src={terminal} alt="Square Terminal, a white card machine printing a receipt" widths={[240, 509]} sizes="(min-width: 1024px) 300px, 42vw" loading="lazy" />
+            <span>Square<span class="sr-only"> machines (opens in a new tab)</span></span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <h3 class="sr-only">What {gtPayments.name} does</h3>
+    <ul class="does">
+      {does.map((d) => <li><span class="name">{d.name}</span><span class="line">{d.line}</span></li>)}
+    </ul>
+    <p class="fine">{gtPayments.name} is our payment processing partner. Surcharging isn't allowed in Quebec, and Square uses a flat rate instead. Clover and Square are trademarks of their owners.</p>
+  </div>
+</section>
+
+<script>
+  import { animate, inView, stagger } from 'motion';
+  import { prefersReducedMotion } from '../../lib/motion';
+
+  // The machines rise into place once. Without this script they are just there.
+  if (!prefersReducedMotion()) {
+    document.querySelectorAll<HTMLElement>('[data-machines]').forEach((list) => {
+      if (list.getBoundingClientRect().top < innerHeight) return;
+      const items = [...list.children] as HTMLElement[];
+      items.forEach((i) => { i.style.opacity = '0'; });
+      inView(list, () => {
+        animate(items, { opacity: [0, 1], y: [36, 0] }, { duration: 0.6, delay: stagger(0.12), ease: [0.23, 1, 0.32, 1] });
+      }, { amount: 0.3 });
+    });
+  }
+</script>
+
+<style>
+  .pay { overflow: clip; scroll-margin-top: 4.5rem; background: linear-gradient(to bottom, var(--color-navy), #15153f 45%, var(--color-navy)); }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: center; }
+  .lockup { display: flex; align-items: center; gap: clamp(0.6rem, 3vw, 1.1rem); margin: 0; font-size: 1.5rem; line-height: 1; color: var(--color-fg-dim); }
+  .logo { display: block; width: auto; }
+  .logo--linova { height: clamp(27px, 8.4vw, 34px); }
+  .logo--gt { height: clamp(20px, 6.4vw, 26px); }
+  .hook { margin: 1.75rem 0 0; font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5rem); font-weight: 600; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
+  .lead { margin: 1.5rem 0 0; max-width: 46ch; font-size: 1.125rem; line-height: 1.6; color: var(--color-fg-dim); }
+
+  .machines { display: grid; grid-template-columns: 1fr 1.1fr; align-items: end; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+  .machines a { display: grid; justify-items: center; gap: 1.1rem; color: var(--color-fg); font-size: 1.125rem; font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .machines img { width: 100%; height: auto; filter: drop-shadow(0 26px 26px rgb(4 4 20 / 0.55)); transition: transform 260ms var(--ease-out); }
+  .machines a:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 6px; border-radius: 8px; }
+  @media (hover: hover) and (pointer: fine) { .machines a:hover img { transform: translateY(-6px); } }
+
+  .does { display: grid; gap: 0 2.5rem; margin: 3.5rem 0 0; padding: 0; list-style: none; }
+  .does li { padding: 1.25rem 0 1.5rem; border-top: 1px solid var(--color-line); }
+  .name { display: block; font-size: 1.1875rem; font-weight: 600; }
+  .line { display: block; margin-top: 0.3rem; max-width: 36ch; line-height: 1.5; color: var(--color-fg-dim); }
+  .fine { margin: 1.25rem 0 0; max-width: 90ch; font-size: 0.875rem; line-height: 1.55; color: var(--color-fg-dim); }
+
+  @media (min-width: 768px) { .does { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) {
+    .top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 3rem; }
+    .logo--linova { height: 40px; }
+    .logo--gt { height: 31px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .machines img { transition: none; } }
+</style>

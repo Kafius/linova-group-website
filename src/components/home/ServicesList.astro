@@ -8,6 +8,7 @@ const rows = [
   { slug: 'brand-graphic-design', name: 'Brand and graphic design', line: 'Logos, menus, signage and templates that work on a truck door as well as a phone.' },
   { slug: 'analytics-seo-support', name: 'Analytics, SEO and support', line: 'Tracking tied to booked calls, steady search work, and a developer who still answers.' },
 ];
+import { pageForGroup } from '../../data/servicePages';
 ---
 
 <section class="mx-auto max-w-[1200px] px-6 pb-20 pt-8 lg:pb-28" aria-labelledby="services-h">
@@ -18,7 +19,7 @@ const rows = [
     <ul class="m-0 list-none border-t border-line p-0">
       {rows.map((row) => (
         <li>
-          <a href={`/services#${row.slug}`} class="row">
+          <a href={`${pageForGroup(row.slug).href}#${row.slug}`} class="row">
             <span class="row__name">{row.name}</span>
             <span class="row__line">{row.line}</span>
           </a>

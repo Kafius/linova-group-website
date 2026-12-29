@@ -7,6 +7,9 @@
 import { Image } from 'astro:assets';
 import wordmark from '../../assets/linova-logo-horizontal-white.png';
 import { nav } from '../../data/site';
+import { servicePages } from '../../data/servicePages';
+
+const under: Record<string, readonly { href: string; name: string }[]> = { '/services': servicePages };
 ---
 
 <header data-ground="dark" class="site-nav sticky top-0 z-40 border-b border-line bg-ground">
@@ -27,13 +30,18 @@ import { nav } from '../../data/site';
     <nav aria-label="Main">
       <ul class="hidden items-center gap-6 md:flex lg:gap-9">
         {nav.links.map((link) => (
-          <li>
+          <li class="nav-item">
             <a
               href={link.href}
               class="nav-link whitespace-nowrap" aria-current={Astro.url.pathname.startsWith(link.href) ? 'page' : undefined}
             >
               {link.label}
             </a>
+            {under[link.href] && (
+              <ul class="nav-sub" aria-label={link.label}>
+                {under[link.href].map((s) => <li><a href={s.href}>{s.name}</a></li>)}
+              </ul>
+            )}
           </li>
         ))}
       </ul>
@@ -68,6 +76,7 @@ import { nav } from '../../data/site';
       {nav.links.map((link) => (
         <li>
           <a href={link.href} class="block border-b border-line py-4 text-heading font-semibold">{link.label}</a>
+          {under[link.href]?.map((s) => <a href={s.href} class="block border-b border-line py-3 pl-5 text-body text-fg-dim">{s.name}</a>)}
         </li>
       ))}
       <li>
@@ -92,6 +101,26 @@ import { nav } from '../../data/site';
     transition: color 160ms ease;
   }
   .nav-link[aria-current='page'] { color: var(--color-fg); }
+  /* Opens on hover or when tabbed into. A tap goes to /services, which lists the same three. */
+  .nav-item { position: relative; }
+  .nav-sub {
+    position: absolute;
+    top: 100%;
+    left: -1.1rem;
+    min-width: 14rem;
+    margin: 0;
+    padding: 0.5rem;
+    border-radius: 12px;
+    background: #fff;
+    list-style: none;
+    box-shadow: 0 24px 44px -18px rgb(8 8 34 / 0.55);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 140ms ease, visibility 140ms;
+  }
+  .nav-sub a { display: block; padding: 0.7rem 0.9rem; border-radius: 8px; font-weight: 500; color: #1b1b4d; text-decoration: none; }
+  .nav-item:focus-within .nav-sub { opacity: 1; visibility: visible; }
+  .nav-sub a:focus-visible { outline: 2px solid #1b1b4d; outline-offset: -2px; }
   .nav-cta { display: none; }
   @media (min-width: 640px) { .nav-cta { display: inline-flex; } }
 
@@ -110,6 +139,8 @@ import { nav } from '../../data/site';
   }
   @media (hover: hover) and (pointer: fine) {
     .nav-link:hover { color: var(--color-fg); }
+    .nav-item:hover .nav-sub { opacity: 1; visibility: visible; }
+    .nav-sub a:hover { background: #f0f1f8; }
   }
 </style>
 

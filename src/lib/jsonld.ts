@@ -35,13 +35,14 @@ export function localBusiness(): JsonLd {
   };
 }
 
-export function service(name: string, description: string, slug: string): JsonLd {
+/** `path` is the page the service is on, `slug` its place on that page, if it shares one. */
+export function service(name: string, description: string, path: string, slug = ''): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
     name,
     description,
-    url: `${site.url}/services#${slug}`,
+    url: `${site.url}${path}${slug && `#${slug}`}`,
     provider: { '@type': 'Organization', name: site.name, url: site.url },
     areaServed: site.areaServed.map((n) => ({ '@type': 'Place', name: n })),
   };

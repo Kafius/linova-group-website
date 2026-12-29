@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ServiceTabs from '../../components/services/ServiceTabs.astro';
+import ServiceIntro from '../../components/services/ServiceIntro.astro';
+import ServiceGroups from '../../components/services/ServiceGroups.astro';
+import CloseBand from '../../components/shell/CloseBand.astro';
+import { services } from '../../data/services';
+import { servicePage } from '../../data/servicePages';
+import { managementPlans, postingPlans } from '../../data/marketingPlans';
+import { breadcrumbs, service } from '../../lib/jsonld';
+
+const page = servicePage('marketing');
+const groups = page.groups.map((slug) => services.find((s) => s.slug === slug)!);
+const lowest = Math.min(...[...managementPlans, ...postingPlans].map((p) => p.price));
+---
+
+<BaseLayout
+  title="Marketing for small business | The Linova Group"
+  description="Social media, Google profile, ads, content and design for small and mid-sized businesses, run for you. See plans and prices."
+  jsonLd={[
+    ...groups.map((s) => service(s.name, s.deck, page.href, s.slug)),
+    breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }, { name: page.name, path: page.href }]),
+  ]}
+>
+  <ServiceTabs current="marketing" />
+  <ServiceIntro title={page.name} text={page.line} plans={{ href: '/plans/marketing', label: 'See marketing plans' }} note={`From $${lowest} a month, plus HST.`} track="services_marketing" />
+  <ServiceGroups groups={groups} />
+  <CloseBand track="services_marketing" />
+</BaseLayout>

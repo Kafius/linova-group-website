@@ -1,0 +1,71 @@
+---
+// /services: pick one of the three service pages.
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CloseBand from '../../components/shell/CloseBand.astro';
+import { servicePages, type ServicePageId } from '../../data/servicePages';
+import { breadcrumbs } from '../../lib/jsonld';
+import websites from '../../assets/work/featured/macao-london-home.jpg';
+import marketing from '../../assets/services/social-filming.jpg';
+import flex from '../../assets/payments/clover-flex.png';
+import terminal from '../../assets/payments/square-terminal.png';
+
+const pictures: Partial<Record<ServicePageId, ImageMetadata>> = { websites, marketing };
+// Links to the old one-page version (/services#...) still land in the right place.
+const moved = Object.fromEntries([
+  ...servicePages.flatMap((p) => p.groups.map((g) => [g, `${p.href}#${g}`])),
+  ['parts-list', '/services/websites#parts-list'],
+  ['payments', '/services/payment-processing'],
+]);
+---
+
+<BaseLayout
+  title="Services: websites, marketing and payment processing | The Linova Group"
+  description="Websites, marketing and payment processing for small and mid-sized businesses across the GTA, Canada and the US."
+  jsonLd={[breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }])]}
+>
+  <script is:inline define:vars={{ moved }}>
+    var to = moved[location.hash.slice(1)];
+    if (to) location.replace(to);
+  </script>
+  <header class="mx-auto max-w-[1200px] px-6 pb-10 pt-16 lg:pt-20">
+    <h1 class="m-0 max-w-[18ch] text-display">You are good at what you do. Let's keep it that way.</h1>
+    <p class="mt-5 max-w-[58ch] text-body text-fg-dim">
+      Your job should be delivering the high quality product or outstanding service to your clients and customers.
+      Leave the website, marketing, and payments to us.
+    </p>
+  </header>
+
+  <ul class="cards">
+    {servicePages.map((p) => (
+      <li><a href={p.href}>
+        <span class:list={['pic', p.id === 'payments' && 'pic--machines']}>
+          {pictures[p.id]
+            ? <Image src={pictures[p.id]!} alt="" widths={[400, 760]} sizes="(min-width: 900px) 370px, 92vw" loading="eager" />
+            : <><Image src={flex} alt="" widths={[200, 400]} sizes="160px" loading="eager" /><Image src={terminal} alt="" widths={[200, 400]} sizes="160px" loading="eager" /></>}
+        </span>
+        <span class="words"><span class="name">{p.name}</span><span class="line">{p.line}</span></span>
+      </a></li>
+    ))}
+  </ul>
+
+  <CloseBand
+    text="Not sure which part you need? That's normal, and most projects need more than one. Bring the problem and we'll sort out the rest."
+    track="services"
+  />
+</BaseLayout>
+
+<style>
+  .cards { display: grid; gap: 1.25rem; max-width: 1200px; margin: 0 auto; padding: 0.5rem 1.5rem 6rem; list-style: none; }
+  .cards a { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-frame); color: var(--color-fg); text-decoration: none; transition: border-color 160ms ease; }
+  .pic { display: block; aspect-ratio: 16 / 11; overflow: hidden; background: var(--color-ground-soft); }
+  .pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+  .pic--machines { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 0 1.25rem; background: linear-gradient(160deg, #2b2b70, #15153f); }
+  .pic--machines img { width: 44%; height: auto; object-fit: contain; filter: drop-shadow(0 14px 14px rgb(4 4 20 / 0.5)); }
+  .words { padding: 1.35rem 1.5rem 1.6rem; }
+  .name { display: block; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+  .line { display: block; margin-top: 0.5rem; max-width: 34ch; line-height: 1.5; color: var(--color-fg-dim); }
+  .cards a:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .cards a:hover { border-color: var(--color-navy); } }
+  @media (min-width: 900px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>
