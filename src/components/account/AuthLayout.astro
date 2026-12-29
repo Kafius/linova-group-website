@@ -1,0 +1,46 @@
+---
+// The frame around sign up, sign in and password pages.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+interface Props { title: string; heading: string; error?: string }
+const { title, heading, error } = Astro.props;
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Referrer-Policy', 'same-origin');
+---
+
+<BaseLayout title={`${title} | The Linova Group`} description="Your Linova account." noindex analytics={false}>
+  <div class="wrap">
+    <div class="box">
+      <h1 class="m-0 text-title">{heading}</h1>
+      {error && <p class="error" role="alert">{error}</p>}
+      <slot />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .wrap { display: grid; place-items: start center; min-height: calc(100svh - 72px); padding: clamp(1.5rem, 6vh, 5rem) 1rem 5rem; background: var(--color-ground-soft); }
+  .box { width: 100%; max-width: 460px; padding: clamp(1.5rem, 5vw, 2.5rem); border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-ground); }
+  .error { margin: 1.25rem 0 0; padding: 0.8rem 1rem; border-radius: 8px; background: color-mix(in srgb, var(--color-danger) 9%, #fff); color: var(--color-danger); line-height: 1.5; }
+  .box :global(form) { display: grid; gap: 1.15rem; margin-top: 1.6rem; }
+  .box :global(label) { display: grid; gap: 0.4rem; font-weight: 600; }
+  .box :global(label small) { font-weight: 400; font-size: 0.9375rem; color: var(--color-fg-dim); }
+  .box :global(form .btn) { width: 100%; }
+  .box :global(.also) { margin: 1.5rem 0 0; line-height: 1.6; color: var(--color-fg-dim); }
+  .box :global(.or) { display: flex; align-items: center; gap: 0.9rem; margin: 1.5rem 0 0; color: var(--color-fg-dim); }
+  .box :global(.or::before), .box :global(.or::after) { content: ''; flex: 1; height: 1px; background: var(--color-line); }
+</style>
+
+<script>
+  // One press is enough, and the button says something is happening.
+  document.querySelectorAll<HTMLFormElement>('.box form').forEach((form) =>
+    form.addEventListener('submit', () => {
+      const button = form.querySelector<HTMLButtonElement>('[type="submit"]');
+      if (!button) return;
+      button.setAttribute('aria-busy', 'true');
+      if (button.dataset.busy) button.textContent = button.dataset.busy;
+      setTimeout(() => (button.disabled = true));
+    }),
+  );
+  // Coming back with the browser's back button shows the page as it was left.
+  addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+</script>

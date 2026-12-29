@@ -1,23 +1,30 @@
-// Behind the private edit link: open a page, save changes, manage payments,
-// or (once it is theirs) download it.
+// One page, for the account that owns it: open it, save changes, or (once it is
+// theirs) download it. The signed link does the same without an account: Linova
+// uses it to help customers, and it carries a new page through signing up.
 import type { APIRoute } from 'astro';
 import { cleanPage, limits, missing } from '../../../basic-page/page';
 import { renderPage } from '../../../basic-page/render';
-import { origin, stripe } from '../../../lib/basic-page/billing';
+import { origin } from '../../../lib/basic-page/billing';
+import { currentUser } from '../../../lib/accounts/session';
 import { reviewPage } from '../../../lib/basic-page/claude';
-import { editToken, idFromToken, json, readJson, tooMany } from '../../../lib/basic-page/http';
+import { idFromToken, json, readJson, tooMany } from '../../../lib/basic-page/http';
 import { findLook, looks } from '../../../lib/basic-page/looks';
 import { findSkill } from '../../../lib/basic-page/skills';
-import { allPictures, asDataUrl, fileNames, getRecord, loadPictures, readPictures, savePictures, saveRecord } from '../../../lib/basic-page/store';
+import { allPictures, asDataUrl, fileNames, getRecord, linkSite, loadPictures, readPictures, savePictures, saveRecord, siteOf } from '../../../lib/basic-page/store';
 
 export const prerender = false;
 
-export const POST: APIRoute = async ({ request, url, clientAddress }) => {
+export const POST: APIRoute = async (context) => {
+  const { request, url, clientAddress } = context;
   if (tooMany('edit', clientAddress, 120)) return json({ error: 'Too many tries in an hour. Wait a little.' }, 429);
   const body = await readJson(request);
-  const id = idFromToken(body?.token);
-  const record = id ? await getRecord(id) : null;
-  if (!id || !record || record.status === 'draft') return json({ error: "That edit link doesn't work. Check that you copied all of it, or send us a message." }, 404);
+  const user = await currentUser(context);
+  const viaLink = idFromToken(body?.token);
+  if (!viaLink && !user) return json({ error: 'Sign in to open this website.', signIn: true }, 401);
+  const record = viaLink ? await getRecord(viaLink) : await siteOf(user!.id, body?.site);
+  // A new page that already joined an account opens only for that account.
+  if (!record || (viaLink && record.status === 'draft' && record.owner && record.owner !== user?.id)) return json({ error: "We couldn't find that website. Open it from your account, or send us a message." }, 404);
+  const { id } = record;
   const skill = findSkill(record.page.industry);
   if (!skill) return json({ error: 'We need to fix something on our side. Send us a message.' }, 500);
   const base = origin(url);
@@ -25,12 +32,18 @@ export const POST: APIRoute = async ({ request, url, clientAddress }) => {
 
   switch (body!.action) {
     case 'open': {
+      if (viaLink && user && record.status === 'draft' && !record.owner) {
+        record.owner = user.id;
+        await saveRecord(record);
+        await linkSite(user.id, id);
+      }
       const p = await loadPictures(record);
-      return json({ page: record.page, logo: asDataUrl(p.logo), photo: asDataUrl(p.photo), menu: p.menu.map(asDataUrl), status: record.status, billing: record.billing, address });
+      return json({ site: id, page: record.page, logo: asDataUrl(p.logo), photo: asDataUrl(p.photo), menu: p.menu.map(asDataUrl), status: record.status, billing: record.billing, address });
     }
 
     case 'save': {
-      if (record.status === 'offline') return json({ error: 'This page is offline, so changes are paused. Send us a message to bring it back.' }, 409);
+      if (record.status === 'draft') return json({ error: 'This website is not online yet. Finish it from your account.' }, 409);
+      if (record.status === 'offline') return json({ error: 'This website is offline, so changes are paused. Bring it back online from your account first.' }, 409);
       const page = cleanPage(body!.page, skill, looks);
       const need = missing(page);
       if (need.length) return json({ error: `Your page still needs ${need.join(' and ')}.` }, 400);
@@ -47,17 +60,6 @@ export const POST: APIRoute = async ({ request, url, clientAddress }) => {
       } catch (err) {
         console.error('[basic-page] save', err);
         return json({ error: "Your changes didn't save. Try again in a minute." }, 502);
-      }
-    }
-
-    case 'billing': {
-      if (!record.customer) return json({ error: 'There are no payments to manage on this page.' }, 409);
-      try {
-        const portal = await stripe().billingPortal.sessions.create({ customer: record.customer, return_url: `${base}/start/edit#${editToken(id)}` });
-        return json({ url: portal.url });
-      } catch (err) {
-        console.error('[basic-page] billing', err);
-        return json({ error: "We couldn't open your payments. Try again, or send us a message." }, 502);
       }
     }
 

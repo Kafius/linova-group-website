@@ -20,7 +20,7 @@ export const GET: APIRoute = async ({ params }) => {
   const record = id ? await getRecord(id) : null;
   const skill = record && findSkill(record.page.industry);
   if (!record || !skill || record.status === 'draft') return notice(404, 'There is no page here', `Check the address, or go to <a href="${site.url}">thelinovagroup.com</a>.`);
-  if (record.status === 'offline') return notice(410, 'This page is offline', 'If this is your business, use your private edit link or <a href="/contact">send us a message</a> to bring it back.');
+  if (record.status === 'offline') return notice(410, 'This page is offline', `If this is your business, <a href="${site.url}/account">sign in</a> to bring it back online.`);
 
   const url = `${site.url}/p/${slug}`;
   const picture = (file: string) => (file ? `/p/${slug}/${file}` : '');

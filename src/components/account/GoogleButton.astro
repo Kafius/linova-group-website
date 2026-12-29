@@ -1,0 +1,15 @@
+---
+import { googleOn } from '../../lib/accounts/session';
+interface Props { next: string }
+const { next } = Astro.props;
+---
+
+{googleOn() && (
+  <>
+    <form method="post" action="/account/google">
+      <input type="hidden" name="next" value={next} />
+      <button class="btn btn--quiet" type="submit">Continue with Google</button>
+    </form>
+    <p class="or">or</p>
+  </>
+)}

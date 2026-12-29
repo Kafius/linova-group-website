@@ -19,6 +19,16 @@ function start(root: HTMLElement) {
   const back = $<HTMLButtonElement>('[data-back]');
   const track = (name: string, params?: object) => (window as any).linovaTrack?.(name, params);
 
+  const query = new URLSearchParams(location.search);
+  /** A page in their account, by id. */
+  let site = query.get('site') ?? '';
+  /** Or by a signed link: ours when helping someone, or a new page coming through sign-up. */
+  let token = editing ? location.hash.slice(1) : (query.get('draft') ?? '');
+  const saved = query.has('saved');
+  /** Set when we send them somewhere ourselves, so nothing asks "leave this page?" */
+  let leaving = false;
+  const which = () => (token ? { token } : site ? { site } : {});
+
   /* ── what we know so far ──────────────────────────────────────── */
 
   const state = {
@@ -179,6 +189,10 @@ function start(root: HTMLElement) {
       throw new Error("We couldn't reach the site. Check your connection and try again.");
     }
     const data = await res.json().catch(() => null);
+    if (res.status === 401 && data?.signIn) {
+      location.href = `/account/sign-in?next=${encodeURIComponent(location.pathname + (site ? `?site=${site}` : ''))}`;
+      return new Promise(() => {}); // the page is on its way out
+    }
     if (!res.ok || !data) throw new Error(data?.error ?? (res.status === 413 ? 'Your pictures are too big together. Take one off and try again.' : 'Something went wrong on our side. Try again in a minute.'));
     return data as T;
   }
@@ -199,14 +213,15 @@ function start(root: HTMLElement) {
   /* ── keeping their work ───────────────────────────────────────── */
 
   function remember() {
-    if (editing || !state.industry) return;
-    const saved = { ...state, words: Object.fromEntries(words.map((w) => [w, field(w).value])) };
+    // Once it is in their account, the account's copy is the one that counts.
+    if (editing || site || !state.industry) return;
+    const kept = { ...state, words: Object.fromEntries(words.map((w) => [w, field(w).value])) };
     try {
-      localStorage.setItem(STORE, JSON.stringify(saved));
+      localStorage.setItem(STORE, JSON.stringify(kept));
     } catch {
       // Pictures can be too big to keep; the words still are.
       try {
-        localStorage.setItem(STORE, JSON.stringify({ ...saved, logo: '', photo: '', menu: [] }));
+        localStorage.setItem(STORE, JSON.stringify({ ...kept, logo: '', photo: '', menu: [] }));
       } catch { /* storage is off: nothing is kept, nothing breaks */ }
     }
     $('[data-start-over]').hidden = false;
@@ -576,6 +591,9 @@ function start(root: HTMLElement) {
     $$('[data-step]').forEach((s) => (s.hidden = s.dataset.step !== name));
     $('[data-progress]').textContent = `Step ${state.step + 1} of ${steps.length}`;
     back.hidden = state.step === 0;
+    const laterButton = root.querySelector<HTMLButtonElement>('[data-later]');
+    if (laterButton) laterButton.hidden = !state.industry || state.step === 0;
+    void keepUp();
     next.textContent = name !== 'finish' ? 'Continue' : editing ? 'Save changes' : 'Go to payment';
     say('finish');
     changed(true);
@@ -606,10 +624,10 @@ function start(root: HTMLElement) {
       detailsReady();
       return;
     }
-    const body = { page: { ...page(), industry: state.industry }, logo: state.logo, photo: state.photo, menu: skill().menuPictures ? state.menu : [] };
+    const body = whole();
     try {
       if (editing) {
-        const done = await busy(next, 'Saving…', () => call<{ address: string }>('page', { action: 'save', token, ...body }));
+        const done = await busy(next, 'Saving…', () => call<{ address: string }>('page', { action: 'save', ...which(), ...body }));
         if (!done) return;
         next.classList.add('confirmed');
         next.addEventListener('animationend', () => next.classList.remove('confirmed'), { once: true });
@@ -621,14 +639,72 @@ function start(root: HTMLElement) {
           return;
         }
         say('finish', 'Checking your page, then opening the payment page.');
-        const billing = $$<HTMLInputElement>('[name="billing"]').find((b) => b.checked)!.value;
-        const done = await busy(next, 'Checking…', () => call<{ url: string }>('checkout', { ...body, billing, agreed: true }));
+        const billing = chosenBilling();
+        const done = await busy(next, 'Checking…', () => call<{ url?: string; signIn?: string; site?: string }>('checkout', { ...body, ...which(), billing, agreed: true }));
         if (!done) return;
+        if (done.signIn) return leaveFor(done.signIn);
         track('basic_page_checkout', { billing });
-        location.href = done.url;
+        inAccount(done.site!);
+        leaving = true;
+        location.href = done.url!;
       }
     } catch (err) {
       say('finish', (err as Error).message, 'error');
+    }
+  });
+
+  /* ── keeping it in their account ──────────────────────────────── */
+
+  /** Everything they have made so far, as the server wants it. */
+  const whole = () => ({ page: { ...page(), industry: state.industry }, logo: state.logo, photo: state.photo, menu: skill().menuPictures ? state.menu : [] });
+  const chosenBilling = () => $$<HTMLInputElement>('[name="billing"]').find((b) => b.checked)!.value;
+
+  /** The account has it now, so this browser doesn't need its own copy. */
+  function inAccount(id: string) {
+    site = id;
+    kept = snapshot();
+    history.replaceState(null, '', `/start?site=${id}`);
+    clearTimeout(timer);
+    try {
+      localStorage.removeItem(STORE);
+    } catch { /* storage is off */ }
+  }
+  /** Off to sign up. The page is saved and comes along in the address. */
+  function leaveFor(address: string) {
+    try {
+      localStorage.removeItem(STORE);
+    } catch { /* storage is off */ }
+    location.href = address;
+  }
+
+  /** What the account last had, to know when something is unsaved. */
+  let kept = '';
+  const snapshot = () => JSON.stringify([whole(), chosenBilling()]);
+  /** Quietly keeps the account's copy up to date as they move between steps. */
+  async function keepUp() {
+    if (editing || !site || snapshot() === kept) return;
+    const now = snapshot();
+    try {
+      await call('checkout', { ...whole(), site, billing: chosenBilling(), save: true });
+      kept = now;
+    } catch { /* they can still press save, and leaving asks first */ }
+  }
+  addEventListener('beforeunload', (e) => {
+    if (!editing && site && !leaving && snapshot() !== kept) e.preventDefault();
+  });
+
+  const later = root.querySelector<HTMLButtonElement>('[data-later]');
+  later?.addEventListener('click', async () => {
+    say('later', '');
+    try {
+      const done = await busy(later, 'Saving…', () => call<{ signIn?: string; site?: string }>('checkout', { ...whole(), ...which(), billing: chosenBilling(), save: true }));
+      if (!done) return;
+      if (done.signIn) return leaveFor(done.signIn);
+      inAccount(done.site!);
+      $('[data-start-over]').hidden = true;
+      say('later', 'Saved to your account. Carry on, or come back any time in the next 30 days.', 'done');
+    } catch (err) {
+      say('later', (err as Error).message, 'error');
     }
   });
 
@@ -659,32 +735,38 @@ function start(root: HTMLElement) {
     }
   });
 
-  /* ── the private edit link ────────────────────────────────────── */
+  /* ── opening a page that is already saved ─────────────────────── */
 
-  const token = location.hash.slice(1);
   async function openPage() {
     const loading = document.querySelector<HTMLElement>('[data-loading]');
     try {
-      if (!token) throw new Error('This page opens from your private edit link. Find it in the email we sent when your page went online, or send us a message.');
-      const got = await call<{ page: PageData; logo: string; photo: string; menu: string[]; status: string; billing: string; address: string }>('page', { action: 'open', token });
+      if (!token && !site) return location.replace('/account');
+      const got = await call<{ site: string; page: PageData; logo: string; photo: string; menu: string[]; status: string; billing: string; address: string }>('page', { action: 'open', ...which() });
+      // Only a page that isn't online yet opens in the full builder, and the other way around.
+      if (editing !== (got.status !== 'draft')) return location.replace(editing ? `/start?site=${got.site}` : `/account/site/${got.site}`);
       Object.assign(state, { industry: got.page.industry, look: got.page.look, font: got.page.font, colors: { ...got.page.colors }, links: { ...got.page.links }, logo: got.logo, photo: got.photo, menu: got.menu, logoPanel: got.page.logoPanel });
       for (const w of words) field(w).value = w === 'hours' ? got.page.hours.join('\n') : got.page[w];
+      if (!editing) {
+        const radio = $$<HTMLInputElement>('[name="industry"]').find((r) => r.value === state.industry);
+        if (radio) radio.checked = true;
+        const plan = $$<HTMLInputElement>('[name="billing"]').find((r) => r.value === got.billing);
+        if (plan) plan.checked = true;
+        // Arriving from the sign-up link: from here on it is theirs, by its own address.
+        token = '';
+        inAccount(got.site);
+        state.step = missing(page()).length ? 1 : steps.length - 1;
+        kept = snapshot();
+        document.documentElement.classList.remove('opening');
+        ready();
+        if (saved) say('later', 'Saved to your account. Carry on, or come back any time in the next 30 days.', 'done');
+        return;
+      }
       $<HTMLAnchorElement>('[data-page-link]').href = got.address;
-      const billing = $<HTMLButtonElement>('[data-billing]');
       const download = $<HTMLButtonElement>('[data-download]');
-      billing.hidden = got.billing === 'once';
       download.hidden = got.status !== 'owned';
-      billing.addEventListener('click', async () => {
-        try {
-          const r = await busy(billing, 'Opening…', () => call<{ url: string }>('page', { action: 'billing', token }));
-          if (r) location.href = r.url;
-        } catch (err) {
-          say('account', (err as Error).message, 'error');
-        }
-      });
       download.addEventListener('click', async () => {
         try {
-          const r = await busy(download, 'Preparing…', () => call<{ html: string; file: string }>('page', { action: 'download', token }));
+          const r = await busy(download, 'Preparing…', () => call<{ html: string; file: string }>('page', { action: 'download', ...which() }));
           if (!r) return;
           const a = document.createElement('a');
           a.href = URL.createObjectURL(new Blob([r.html], { type: 'text/html' }));
@@ -717,11 +799,11 @@ function start(root: HTMLElement) {
   }
 
   // Arriving from /plans with yearly or "buy it" already chosen.
-  const pay = new URLSearchParams(location.search).get('pay');
+  const pay = query.get('pay');
   const chosen = $$<HTMLInputElement>('[name="billing"]').find((b) => b.value === pay);
   if (chosen) chosen.checked = true;
 
-  if (editing) void openPage();
+  if (editing || token || site) void openPage();
   else {
     recall();
     ready();

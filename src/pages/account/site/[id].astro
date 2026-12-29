@@ -1,0 +1,188 @@
+---
+// /account/site/<id>: one website. Its plan, changing or cancelling it, and
+// what the bigger plans add.
+import AccountLayout from '../../../components/account/AccountLayout.astro';
+import { basicPlan, money, plans, yearlyOff, yearlyPerMonth, type Billing } from '../../../data/plans';
+import { currentUser, signInFor } from '../../../lib/accounts/session';
+import { day, dollars, priceLine, shownStatus } from '../../../lib/accounts/plan';
+import { checkoutUrl, monthsPaid, monthsToOwn, origin, planState, setEnding, stripe, switchToYearly, yearlyToday } from '../../../lib/basic-page/billing';
+import { siteOf } from '../../../lib/basic-page/store';
+
+export const prerender = false;
+
+const id = Astro.params.id!;
+const here = `/account/site/${id}`;
+const user = await currentUser(Astro);
+if (!user) return Astro.redirect(signInFor(here));
+const record = await siteOf(user.id, id);
+if (!record) return Astro.redirect('/account');
+if (record.status === 'draft') return Astro.redirect(`/start?site=${id}`);
+
+const base = origin(Astro.url);
+const paying = record.status === 'live' && Boolean(record.subscription);
+let error = '';
+const load = async () => (paying ? await stripe().subscriptions.retrieve(record.subscription) : null);
+let sub = await load().catch((e) => (console.error('[accounts] plan', e), null));
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = form.get('action');
+  try {
+    if (sub && action === 'cancel') {
+      await setEnding(sub.id, true);
+      return Astro.redirect(`${here}?done=cancel`, 303);
+    }
+    if (sub && action === 'keep') {
+      await setEnding(sub.id, false);
+      return Astro.redirect(`${here}?done=keep`, 303);
+    }
+    if (sub && action === 'yearly' && record.billing === 'monthly' && !sub.cancel_at_period_end) {
+      // The price they agreed to was worked out for one moment. Use it if it is recent.
+      const at = Number(form.get('at'));
+      const now = Math.floor(Date.now() / 1000);
+      if (!(at > now - 1800 && at <= now + 60)) error = 'That price is out of date. Check it again below.';
+      else {
+        await switchToYearly(record, sub, at);
+        return Astro.redirect(`${here}?done=yearly`, 303);
+      }
+    }
+    const billing = String(form.get('billing')) as Billing;
+    if (action === 'restart' && record.status === 'offline' && ['monthly', 'yearly', 'once'].includes(billing)) return Astro.redirect(await checkoutUrl(record, billing, base, user), 303);
+  } catch (err) {
+    console.error('[accounts] plan change', err);
+    const refused = (err as { type?: string }).type === 'StripeCardError';
+    error = refused ? 'Your card was refused, so nothing changed. Update your card under Billing and try again.' : "That didn't go through, and nothing changed. Try again in a minute.";
+  }
+}
+
+const state = sub ? planState(sub) : null;
+const status = shownStatus(record, state);
+const online = record.status !== 'offline';
+const asking = Astro.url.searchParams.get('do');
+const canSwitch = Boolean(sub && state?.status === 'active' && record.billing === 'monthly');
+const [paid, today] = await Promise.all([
+  sub ? monthsPaid(sub.id).catch(() => null) : null,
+  sub && canSwitch && asking === 'yearly' ? yearlyToday(sub).catch((e) => (console.error('[accounts] preview', e), null)) : null,
+]);
+const done = {
+  cancel: `Your plan is cancelled. Your website stays online until ${day(state?.date ?? null)}.`,
+  keep: 'Your plan carries on as before.',
+  yearly: 'You are on yearly billing now.',
+}[Astro.url.searchParams.get('done') ?? ''];
+const address = `${base}/p/${record.slug}`;
+const pay: [Billing, string][] = [['monthly', priceLine('monthly')], ['yearly', priceLine('yearly')], ['once', `${money(basicPlan.price.once)} once, and it's yours`]];
+---
+
+<AccountLayout title={record.page.name} user={user} current="websites" done={done} error={error}>
+  <p class="m-0"><a class="text-link" href="/account">All websites</a></p>
+  <div class="top">
+    <div>
+      <h1 class="m-0 text-title">{record.page.name}</h1>
+      <p class:list={['tag', status.tone && `tag--${status.tone}`]}>{status.label}</p>
+      {online && <p class="address"><a class="text-link" href={address} target="_blank" rel="noopener">{address.replace(/^https?:\/\/(www\.)?/, '')}</a></p>}
+    </div>
+    {online && <a class="btn btn--primary" href={`/start/edit?site=${id}`}>Edit website</a>}
+  </div>
+
+  {!online ? (
+    <section class="panel">
+      <h2>Bring it back online</h2>
+      <p class="say">Everything is still here. Choose how to pay and it goes back to the same address.</p>
+      <form method="post" class="again">
+        {pay.map(([value, label], i) => <label class="pick"><input type="radio" name="billing" value={value} checked={i === 0} /><span>{label}</span></label>)}
+        <p class="fine">Canadian dollars, plus HST.</p>
+        <button class="btn btn--primary" name="action" value="restart" data-busy="Opening payment…">Go to payment</button>
+      </form>
+    </section>
+  ) : (
+    <section class="panel">
+      <h2>Your plan</h2>
+      <p class="plan"><strong>Basic Page</strong><span>{priceLine(record.billing)}{record.billing !== 'once' && ', plus HST'}</span></p>
+
+      {record.status === 'owned' && <p class="say">This website is yours. There is nothing more to pay, and it stays online. You can download it from the editor.</p>}
+      {paying && !sub && <p class="say">We can't show your payments right now. Try again in a minute.</p>}
+      {state?.status === 'active' && <p class="say">Next payment on {day(state.date)}.</p>}
+      {state?.status === 'late' && <p class="say">Your last payment didn't go through. <a class="text-link" href="/account/billing">Update your card</a> to keep your website online.</p>}
+      {state?.status === 'ending' && <p class="say">You cancelled this plan. Your website goes offline on {day(state.date)}.</p>}
+
+      {paid !== null && record.status === 'live' && (
+        <div class="own">
+          <progress max={monthsToOwn} value={Math.min(paid, monthsToOwn)} aria-label="Months paid towards owning your website"></progress>
+          <p>{paid} of {monthsToOwn} months paid. After that the website is yours and billing stops.</p>
+        </div>
+      )}
+
+      {asking === 'yearly' && canSwitch ? (
+        today ? (
+          <div class="ask">
+            <h3>Switch to yearly?</h3>
+            <p>You'll pay <strong>{dollars(today.cents)}</strong> today, tax included, on the card we have. That takes off the part of this month you haven't used. After that it's {money(basicPlan.price.yearly)} a year, plus HST.</p>
+            <form method="post" class="actions"><input type="hidden" name="at" value={today.at} /><button class="btn btn--primary" name="action" value="yearly" data-busy="Switching…">Pay {dollars(today.cents)} and switch</button><a class="btn btn--quiet" href={here}>Stay on monthly</a></form>
+          </div>
+        ) : <p class="say">We couldn't work out the price just now. <a class="text-link" href={`${here}?do=yearly`}>Try again</a>.</p>
+      ) : asking === 'cancel' && state?.status === 'active' ? (
+        <div class="ask">
+          <h3>Cancel this plan?</h3>
+          <p>There's no fee. Your website stays online until {day(state.date)}, then it goes offline.{paid ? ` You've paid ${paid} of the ${monthsToOwn} months it takes to own it.` : ''}</p>
+          <form method="post" class="actions"><button class="btn btn--quiet" name="action" value="cancel" data-busy="Cancelling…">Yes, cancel</button><a class="btn btn--primary" href={here}>Keep my website</a></form>
+        </div>
+      ) : (
+        <div class="actions mt-6">
+          {canSwitch && <a class="btn btn--primary" href={`${here}?do=yearly`}>Switch to yearly, save {yearlyOff}%</a>}
+          {state?.status === 'ending' && <form method="post"><button class="btn btn--primary" name="action" value="keep" data-busy="Saving…">Keep my website</button></form>}
+          {(state?.status === 'active' || state?.status === 'late') && <a class="quit" href={state.status === 'active' ? `${here}?do=cancel` : '/account/billing'}>Cancel plan</a>}
+        </div>
+      )}
+    </section>
+  )}
+
+  <section class="panel" id="upgrade">
+    <h2>Upgrade your website</h2>
+    <p class="say">We design and build these with you, starting with a 20-minute call. Your Basic Page stays online until the new one is ready.</p>
+    <ul class="ups">
+      {plans.slice(1).map((p) => (
+        <li>
+          <div><h3>{p.name}</h3><p>{p.detail}</p></div>
+          <p class="price"><strong>{money(p.price.monthly)}</strong> a month<span>or {money(yearlyPerMonth(p))} paid yearly</span></p>
+          <a class="btn btn--quiet btn--sm" href={`/book?plan=${p.id}`}>Book a call<span class="sr-only"> about {p.name}</span></a>
+        </li>
+      ))}
+    </ul>
+    <p class="fine"><a class="text-link" href="/plans#plans" target="_blank">Compare every plan</a></p>
+  </section>
+</AccountLayout>
+
+<style>
+  .top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1.25rem; margin: 1.25rem 0 1.75rem; }
+  .top h1 { overflow-wrap: anywhere; }
+  .top .tag { margin: 0.75rem 0 0; }
+  .address { margin: 0.7rem 0 0; overflow-wrap: anywhere; }
+  .plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.9rem; margin: 1rem 0 0; font-size: 1.125rem; }
+  .plan strong { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  .plan span, .say { color: var(--color-fg-dim); }
+  .say { margin: 0.6rem 0 0; max-width: 60ch; line-height: 1.6; }
+  .own { margin-top: 1.4rem; }
+  .own p { margin: 0.55rem 0 0; line-height: 1.5; color: var(--color-fg-dim); }
+  progress { display: block; width: 100%; height: 10px; border: 0; border-radius: 99px; overflow: hidden; appearance: none; background: var(--color-line); }
+  progress::-webkit-progress-bar { background: var(--color-line); }
+  progress::-webkit-progress-value { border-radius: 99px; background: var(--color-gold); }
+  progress::-moz-progress-bar { background: var(--color-gold); }
+  .ask { margin-top: 1.5rem; padding: 1.25rem 1.35rem 1.4rem; border-radius: 10px; background: var(--color-ground-soft); }
+  .ask h3 { margin: 0; font-size: 1.125rem; font-weight: 600; }
+  .ask p { margin: 0.5rem 0 1.1rem; max-width: 58ch; line-height: 1.6; }
+  .quit { display: inline-flex; align-items: center; min-height: 44px; padding: 0; color: var(--color-fg-dim); text-decoration: underline; text-underline-offset: 4px; }
+  .again { display: grid; gap: 0.6rem; justify-items: start; margin-top: 1.25rem !important; }
+  .pick { display: flex; align-items: center; gap: 0.75rem; min-height: 44px; cursor: pointer; }
+  .pick input { width: 22px; height: 22px; margin: 0; accent-color: var(--color-navy); }
+  .fine { margin: 0.75rem 0; font-size: 0.9375rem; color: var(--color-fg-dim); }
+  .ups { margin: 1.25rem 0 0; padding: 0; list-style: none; }
+  .ups li { display: grid; gap: 0.75rem; align-items: center; padding: 1.1rem 0; border-top: 1px solid var(--color-line); }
+  .ups li:last-child { border-bottom: 1px solid var(--color-line); }
+  .ups h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
+  .ups p { margin: 0.2rem 0 0; line-height: 1.5; color: var(--color-fg-dim); }
+  .ups .price { margin: 0; font-variant-numeric: tabular-nums; }
+  .ups .price strong { font-size: 1.125rem; font-weight: 600; color: var(--color-fg); }
+  .ups .price span { display: block; font-size: 0.9375rem; }
+  .ups .btn { justify-self: start; }
+  @media (min-width: 768px) { .ups li { grid-template-columns: minmax(0, 1fr) 11rem auto; gap: 1.5rem; } }
+</style>

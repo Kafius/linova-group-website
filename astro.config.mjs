@@ -75,6 +75,7 @@ export default defineConfig({
         !page.includes('/thank-you-') &&
         // Private or noindexed parts of the Basic Page builder.
         !/\/start\/(done|edit|terms)/.test(page) &&
+        !page.includes('/account') &&
         (basicPageOpen || !page.includes('/start')) &&
         !page.includes('/styleguide'),
     }),

@@ -3,13 +3,15 @@
 //   records/<id>.json    everything about one page
 //   slugs/<slug>.json    which page owns an address
 //   images/<id>/<hash>   logo and photo
+//   accounts/<user>/sites/<id>.json   which pages an account owns
+//   accounts/<user>/customer.json     its customer number at Stripe
 //
 // With `npm run dev` and no Blob store connected, the same files are kept in
 // .basic-page-dev/ so the flow can be tried on a laptop.
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { get, put } from '@vercel/blob';
+import { del, get, list, put } from '@vercel/blob';
 import { env } from './env';
 import type { PageData } from '../../basic-page/page';
 import type { Billing } from '../../data/plans';
@@ -28,6 +30,12 @@ export interface PageRecord {
   billing: Billing;
   customer: string;
   subscription: string;
+  /** the account it belongs to; '' only while a visitor is still signing up */
+  owner: string;
+  /** checkouts already used to put it online, so an old one can't be replayed */
+  paid: string[];
+  /** the checkout that is open right now, or '' */
+  checkout: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -60,11 +68,28 @@ async function write(path: string, body: Buffer | string, type: string, opts: { 
   });
 }
 
+async function names(folder: string): Promise<string[]> {
+  if (onDisk()) return readdir(diskPath(folder)).catch(() => []);
+  const found: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix: `${PREFIX}/${folder}/`, cursor, ...auth() });
+    found.push(...page.blobs.map((b) => b.pathname.split('/').pop()!));
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+  return found;
+}
+
+async function remove(path: string) {
+  if (onDisk()) await rm(diskPath(path), { force: true });
+  else await del(`${PREFIX}/${path}`, auth());
+}
+
 export const newId = () => randomBytes(12).toString('hex');
 
 export async function getRecord(id: string): Promise<PageRecord | null> {
   const raw = await read(`records/${id}.json`);
-  return raw ? JSON.parse(raw.toString('utf8')) : null;
+  return raw ? { owner: '', paid: [], checkout: '', ...JSON.parse(raw.toString('utf8')) } : null;
 }
 
 /** Pages nobody paid for clear themselves out after 30 days. */
@@ -100,6 +125,54 @@ export async function claimSlug(wanted: string, id: string): Promise<string> {
     }
   }
   throw new Error(`no free address for ${wanted}`);
+}
+
+/* ── accounts ───────────────────────────────────────────────────── */
+
+const isId = (id: string) => /^[a-f0-9]{24}$/.test(id);
+const folder = (user: string) => {
+  if (!/^[a-f0-9-]{36}$/.test(user)) throw new Error('not an account id');
+  return `accounts/${user}`;
+};
+
+/** One small file per page, so two tabs saving at once can't lose one. */
+export const linkSite = (user: string, id: string) => write(`${folder(user)}/sites/${id}.json`, '{}', 'application/json', { overwrite: true });
+
+/** Newest first. The page itself says who owns it; the link only finds it. */
+export async function sitesOf(user: string): Promise<PageRecord[]> {
+  const ids = (await names(`${folder(user)}/sites`)).map((n) => n.replace(/\.json$/, '')).filter(isId);
+  const records = await Promise.all(ids.map(getRecord));
+  return records.filter((r): r is PageRecord => r?.owner === user).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** null unless this account owns the page, whatever the reason. */
+export async function siteOf(user: string, id: unknown): Promise<PageRecord | null> {
+  if (typeof id !== 'string' || !isId(id)) return null;
+  const record = await getRecord(id);
+  return record?.owner === user ? record : null;
+}
+
+export async function deleteDraft(user: string, record: PageRecord) {
+  if (record.status !== 'draft') return;
+  await remove(`${folder(user)}/sites/${record.id}.json`);
+  await remove(`records/${record.id}.json`);
+}
+
+export async function customerOf(user: string): Promise<string> {
+  const raw = await read(`${folder(user)}/customer.json`);
+  return raw ? JSON.parse(raw.toString('utf8')).id : '';
+}
+
+/** Keeps the first number saved, so an account never ends up with two. */
+export async function keepCustomer(user: string, id: string): Promise<string> {
+  try {
+    await write(`${folder(user)}/customer.json`, JSON.stringify({ id }), 'application/json');
+    return id;
+  } catch (err) {
+    const kept = await customerOf(user);
+    if (!kept) throw err;
+    return kept;
+  }
 }
 
 /* ── pictures ───────────────────────────────────────────────────── */

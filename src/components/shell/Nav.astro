@@ -8,6 +8,10 @@ import { Image } from 'astro:assets';
 import wordmark from '../../assets/linova-logo-horizontal-white.png';
 import { nav } from '../../data/site';
 import { servicePages } from '../../data/servicePages';
+import { basicPageOpen } from '../../data/plans';
+
+// Shown once customers can make accounts, and on previews so it can be tried.
+const accounts = basicPageOpen || import.meta.env.DEV || process.env.VERCEL_ENV === 'preview';
 
 const under: Record<string, readonly { href: string; name: string }[]> = { '/services': servicePages };
 ---
@@ -49,6 +53,7 @@ const under: Record<string, readonly { href: string; name: string }[]> = { '/ser
     </nav>
 
     <div class="flex items-center gap-3">
+      {accounts && <a href="/account" class="nav-link nav-account" data-account-link>Sign in</a>}
       <a
         href={nav.cta.href}
         data-track="book_click"
@@ -80,6 +85,7 @@ const under: Record<string, readonly { href: string; name: string }[]> = { '/ser
           {under[link.href]?.map((s) => <a href={s.href} class="block border-b border-line py-3 pl-5 text-body text-fg-dim">{s.name}</a>)}
         </li>
       ))}
+      {accounts && <li><a href="/account" class="block border-b border-line py-4 text-heading font-semibold" data-account-link>Sign in</a></li>}
       <li>
         <a
           href={nav.cta.href}
@@ -125,6 +131,8 @@ const under: Record<string, readonly { href: string; name: string }[]> = { '/ser
   .nav-item:focus-within .nav-sub { opacity: 1; visibility: visible; }
   .nav-sub a:focus-visible { outline: 2px solid #1b1b4d; outline-offset: -2px; }
   .nav-cta { display: none; }
+  .nav-account { display: none; margin-right: 0.5rem; white-space: nowrap; }
+  @media (min-width: 768px) { .nav-account { display: block; } }
   @media (min-width: 640px) { .nav-cta { display: inline-flex; } }
 
   /* Drops over the page instead of pushing it down. */
@@ -149,6 +157,9 @@ const under: Record<string, readonly { href: string; name: string }[]> = { '/ser
 </style>
 
 <script>
+  // The cookie only says someone is signed in on this browser, not who.
+  if (/(?:^|; )linova_in=1/.test(document.cookie)) document.querySelectorAll('[data-account-link]').forEach((a) => (a.textContent = 'My account'));
+
   const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
   const menu = document.getElementById('mobile-nav');
   if (toggle && menu) {

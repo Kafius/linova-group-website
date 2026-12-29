@@ -1,0 +1,105 @@
+---
+// /account: every website this customer has.
+import AccountLayout from '../../components/account/AccountLayout.astro';
+import { currentUser, signInFor } from '../../lib/accounts/session';
+import { planState } from '../../lib/basic-page/billing';
+import { customerOf, deleteDraft, siteOf, sitesOf } from '../../lib/basic-page/store';
+import { runningAddOns, shownStatus, subscriptionsOf } from '../../lib/accounts/plan';
+
+export const prerender = false;
+
+const user = await currentUser(Astro);
+if (!user) return Astro.redirect(signInFor('/account'));
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const record = form.get('action') === 'delete' ? await siteOf(user.id, form.get('site')) : null;
+  if (record) await deleteDraft(user.id, record);
+  return Astro.redirect('/account?done=deleted', 303);
+}
+
+const sites = await sitesOf(user.id);
+// The websites still show if Stripe can't be reached; only the fine print is missing.
+const subs = await customerOf(user.id).then(subscriptionsOf).catch((e) => (console.error('[accounts] plans', e), []));
+const states = new Map(subs.map((s) => [s.id, planState(s)]));
+const addOns = runningAddOns(subs);
+const done = { password: 'Your new password is saved.', deleted: 'Deleted.', saved: 'Your website is saved. Finish it whenever you like.' }[Astro.url.searchParams.get('done') ?? ''];
+---
+
+<AccountLayout title="Your websites" user={user} current="websites" done={done}>
+  <div class="top">
+    <h1 class="m-0 text-title">Your websites</h1>
+    {sites.length > 0 && <a class="btn btn--primary" href="/start">Create a website</a>}
+  </div>
+
+  {sites.length === 0 ? (
+    <div class="empty">
+      <h2>You don't have a website yet</h2>
+      <p>Pick your kind of business, add your details and see your page as you go. You only pay when you put it online.</p>
+      <a class="btn btn--primary" href="/start">Create a website</a>
+    </div>
+  ) : (
+    <ul class="sites">
+      {sites.map((s) => {
+        const status = shownStatus(s, states.get(s.subscription));
+        const online = s.status === 'live' || s.status === 'owned';
+        return (
+          <li>
+            <div class="shot" aria-hidden="true">{online ? <iframe src={`/p/${s.slug}`} title="" tabindex="-1" loading="lazy"></iframe> : <span>{s.page.name.slice(0, 1).toUpperCase() || '?'}</span>}</div>
+            <div class="words">
+              <h2>{s.page.name || 'Untitled website'}</h2>
+              <p class="tag" class:list={['tag', status.tone && `tag--${status.tone}`]}>{status.label}</p>
+              <div class="actions">
+                {s.status === 'draft' ? (
+                  <>
+                    <a class="btn btn--primary btn--sm" href={`/start?site=${s.id}`}>Finish it</a>
+                    <details class="sure"><summary>Delete</summary><form method="post"><input type="hidden" name="site" value={s.id} /><button class="btn btn--quiet btn--sm" name="action" value="delete">Yes, delete it</button></form></details>
+                  </>
+                ) : (
+                  <>
+                    {online && <a class="btn btn--primary btn--sm" href={`/start/edit?site=${s.id}`}>Edit</a>}
+                    <a class={`btn btn--sm ${online ? 'btn--quiet' : 'btn--primary'}`} href={`/account/site/${s.id}`}>{online ? 'Plan and settings' : 'Bring it back'}</a>
+                    {online && <a class="text-link" href={`/p/${s.slug}`} target="_blank" rel="noopener">Open<span class="sr-only"> {s.page.name} in a new tab</span></a>}
+                  </>
+                )}
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  )}
+
+  {sites.length > 0 && (
+    <section class="panel more">
+      <div>
+        <h2>{addOns.length ? `${addOns.length} add-on${addOns.length > 1 ? 's' : ''} running` : 'Get more customers'}</h2>
+        <p>{addOns.length ? addOns.map((a) => a.addOn.name).join(', ') : 'Google, social media and design, one at a time or all together.'}</p>
+      </div>
+      <a class="btn btn--quiet" href="/account/add-ons">See add-ons</a>
+    </section>
+  )}
+</AccountLayout>
+
+<style>
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+  .empty { margin-top: 1.75rem; padding: clamp(1.75rem, 5vw, 3.5rem); border-radius: 12px; background: var(--color-ground-soft); }
+  .empty h2 { margin: 0; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  .empty p { margin: 0.7rem 0 1.6rem; max-width: 46ch; line-height: 1.6; color: var(--color-fg-dim); }
+  .sites { display: grid; gap: 1.25rem; margin: 1.75rem 0 1.25rem; padding: 0; list-style: none; }
+  .sites li { display: grid; overflow: hidden; border: 1px solid var(--color-line); border-radius: 12px; }
+  .shot { container-type: inline-size; position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--color-ground-soft); }
+  .shot iframe { width: 1200px; height: 750px; border: 0; pointer-events: none; transform-origin: 0 0; transform: scale(calc(100cqw / 1200px)); }
+  .shot span { display: grid; place-items: center; height: 100%; font-size: 3.5rem; font-weight: 600; color: #a9abc6; }
+  .words { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.75rem; padding: 1.4rem 1.5rem 1.5rem; }
+  .words h2 { margin: 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; overflow-wrap: anywhere; }
+  .words .tag { margin: 0; }
+  .words .actions { margin-top: 0.5rem; }
+  .actions .text-link { display: inline-flex; align-items: center; min-height: 44px; margin-left: 0.5rem; }
+  .sure summary { display: flex; align-items: center; min-height: 44px; padding: 0 0.6rem; list-style: none; text-decoration: underline; text-underline-offset: 4px; color: var(--color-fg-dim); cursor: pointer; }
+  .sure summary::-webkit-details-marker { display: none; }
+  .sure[open] summary { display: none; }
+  .more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+  .more p { margin: 0.25rem 0 0; color: var(--color-fg-dim); line-height: 1.5; }
+  @media (min-width: 640px) { .sites li { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); } }
+</style>

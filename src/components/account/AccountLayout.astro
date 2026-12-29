@@ -1,0 +1,92 @@
+---
+// The frame around every signed-in page: the menu, and what just happened.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { User } from '../../lib/accounts/session';
+interface Props { title: string; user: User; current: 'websites' | 'add-ons' | 'billing' | 'settings'; done?: string; error?: string }
+const { title, user, current, done, error } = Astro.props;
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Referrer-Policy', 'same-origin');
+const menu = [
+  { id: 'websites', name: 'Websites', href: '/account' },
+  { id: 'add-ons', name: 'Add-ons', href: '/account/add-ons' },
+  { id: 'billing', name: 'Billing', href: '/account/billing' },
+  { id: 'settings', name: 'Settings', href: '/account/settings' },
+];
+---
+
+<BaseLayout title={`${title} | The Linova Group`} description="Your Linova account." noindex analytics={false}>
+  <div class="account">
+    <aside>
+      <p class="who"><strong>{user.name || 'Your account'}</strong><span title={user.email}>{user.email}</span></p>
+      <nav aria-label="Account">
+        <ul>
+          {menu.map((m) => <li><a href={m.href} aria-current={m.id === current ? 'page' : undefined}>{m.name}</a></li>)}
+        </ul>
+      </nav>
+      <form method="post" action="/account/sign-out"><button type="submit" class="out">Sign out</button></form>
+    </aside>
+    <div class="content">
+      {done && <p class="note note--done" role="status">{done}</p>}
+      {error && <p class="note note--error" role="alert">{error}</p>}
+      <slot />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .account { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; max-width: 1200px; min-height: calc(100svh - 72px); margin: 0 auto; padding: 1.5rem 1.5rem 6rem; }
+  .who { margin: 0; line-height: 1.4; }
+  .who strong { display: block; font-weight: 600; }
+  .who span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9375rem; color: var(--color-fg-dim); }
+  ul { display: flex; gap: 0.35rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+  nav a { display: flex; align-items: center; min-height: 44px; padding: 0 0.8rem; border-radius: 8px; font-weight: 600; color: var(--color-fg-dim); text-decoration: none; }
+  nav a[aria-current] { background: var(--color-ground-soft); color: var(--color-fg); }
+  .out { min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: var(--color-fg-dim); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .content { min-width: 0; }
+  .note { margin: 0 0 1.5rem; padding: 0.85rem 1.1rem; border-radius: 8px; line-height: 1.5; }
+  .note--done { background: #e8f4ec; color: #14532d; }
+  .note--error { background: color-mix(in srgb, var(--color-danger) 9%, #fff); color: var(--color-danger); }
+  @media (max-width: 899px) {
+    aside { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: start; }
+    nav { grid-column: 1 / -1; grid-row: 2; margin: 0 -1.5rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--color-line); }
+    ul { width: max-content; padding: 0 0.9rem 0.6rem; }
+    nav a { padding: 0 0.65rem; }
+  }
+  @media (hover: hover) and (pointer: fine) { nav a:hover, .out:hover { color: var(--color-fg); } }
+  @media (min-width: 900px) {
+    .account { grid-template-columns: 220px minmax(0, 1fr); gap: 4rem; padding-top: 3.5rem; }
+    aside { position: sticky; top: calc(72px + 3.5rem); align-self: start; }
+    ul { flex-direction: column; margin: 1.75rem -0.8rem 1.25rem; }
+  }
+</style>
+
+<style is:global>
+  /* Shared by the account pages, which only ever load inside this layout. */
+  .panel { padding: clamp(1.25rem, 0.9rem + 1.4vw, 1.9rem); border: 1px solid var(--color-line); border-radius: 12px; }
+  .panel + .panel { margin-top: 1.25rem; }
+  .panel h2 { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
+  .panel form { margin: 0; }
+  .tag { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.2rem 0.7rem; border-radius: 999px; background: var(--color-ground-soft); font-size: 0.9375rem; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+  .tag::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #8d8fae; }
+  .tag--on { background: #e8f4ec; color: #14532d; }
+  .tag--on::before { background: #1f8a4c; }
+  .tag--warn { background: #fdf1dc; color: #6b4708; }
+  .tag--warn::before { background: #c07d10; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .btn[aria-busy='true'] { cursor: progress; opacity: 0.75; }
+</style>
+
+<script>
+  // Stops a double press from sending the same thing twice.
+  document.querySelectorAll<HTMLFormElement>('.content form').forEach((form) =>
+    form.addEventListener('submit', (e) => {
+      const button = (e as SubmitEvent).submitter as HTMLButtonElement | null;
+      if (!button) return;
+      if (form.dataset.sent) return e.preventDefault();
+      form.dataset.sent = '1';
+      button.setAttribute('aria-busy', 'true');
+      if (button.dataset.busy) button.textContent = button.dataset.busy;
+    }),
+  );
+  addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+</script>

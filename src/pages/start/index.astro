@@ -16,7 +16,16 @@ const open = basicPageOpen || import.meta.env.DEV || process.env.VERCEL_ENV === 
 >
   {
     open ? (
-      <Builder mode="new" />
+      <>
+        <div data-loading hidden class="mx-auto max-w-[1200px] px-6 pb-24 pt-24">
+          <h1 class="m-0 text-title">Opening your website…</h1>
+          <p class="mt-4 max-w-[54ch] text-body text-fg-dim">This takes a few seconds.</p>
+          <p class="mt-6"><a class="text-link" href="/account">Go to your account</a></p>
+        </div>
+        {/* Before anything is drawn, so an empty form never flashes up first. */}
+        <script is:inline>if (/[?&](site|draft)=/.test(location.search)) document.documentElement.classList.add('opening');</script>
+        <Builder mode="new" />
+      </>
     ) : (
       <div class="mx-auto max-w-[1200px] px-6 pb-24 pt-24">
         <h1 class="m-0 max-w-[18ch] text-display">You can't build a page here just yet</h1>

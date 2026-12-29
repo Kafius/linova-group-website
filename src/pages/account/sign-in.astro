@@ -1,0 +1,71 @@
+---
+import AuthLayout from '../../components/account/AuthLayout.astro';
+import Closed from '../../components/account/Closed.astro';
+import GoogleButton from '../../components/account/GoogleButton.astro';
+import { accountsOpen, auth, currentUser, markSignedIn, safeNext } from '../../lib/accounts/session';
+import { tooMany } from '../../lib/basic-page/http';
+
+export const prerender = false;
+
+const open = accountsOpen();
+const next = safeNext(Astro.url.searchParams.get('next'));
+const why = Astro.url.searchParams.get('why');
+let error = why === 'link' ? "That link didn't work. It may be old or already used. Sign in, or ask for a new one." : why === 'google' ? "Google sign-in didn't finish. Try again, or use your email." : '';
+const note = why === 'out' ? 'You are signed out.' : why === 'confirmed' ? 'Your email is confirmed. Sign in to carry on.' : '';
+let email = '';
+let unconfirmed = false;
+let resent = false;
+
+if (open && (await currentUser(Astro))) return Astro.redirect(next);
+
+if (open && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  email = String(form.get('email') ?? '').trim().toLowerCase().slice(0, 200);
+  const supabase = auth(Astro);
+  // Two limits: one visitor trying many accounts, and many visitors trying one.
+  if (tooMany('sign-in', Astro.clientAddress, 40) || tooMany('sign-in-email', email, 15)) error = 'Too many tries. Wait a little, or choose a new password.';
+  else if (form.get('resend')) {
+    await supabase.auth.resend({ type: 'signup', email });
+    resent = true;
+  } else {
+    const { error: failed } = await supabase.auth.signInWithPassword({ email, password: String(form.get('password') ?? '') });
+    if (!failed) {
+      markSignedIn(Astro);
+      return Astro.redirect(next, 303);
+    }
+    if (failed.code === 'email_not_confirmed' || /not confirmed/i.test(failed.message)) unconfirmed = true;
+    else if (failed.status === 429) error = 'Too many tries. Wait a minute and try again.';
+    else if (failed.status && failed.status < 500) error = "That email and password don't match. Try again, or choose a new password.";
+    else {
+      console.error('[accounts] sign in', failed.message);
+      error = "We couldn't sign you in. Try again in a minute.";
+    }
+  }
+}
+const keep = `?next=${encodeURIComponent(next)}`;
+---
+
+{!open ? <Closed /> : (
+  <AuthLayout title="Sign in" heading="Sign in" error={error}>
+    {note && <p class="also" role="status">{note}</p>}
+    {resent ? (
+      <p class="also" role="status">If <strong>{email}</strong> still needs confirming, a new link is on its way.</p>
+    ) : unconfirmed ? (
+      <>
+        <p class="also" role="alert">Confirm your email first. We sent a link to <strong>{email}</strong> when you signed up.</p>
+        <form method="post"><input type="hidden" name="email" value={email} /><button class="btn btn--primary" type="submit" name="resend" value="1" data-keep>Send the link again</button></form>
+      </>
+    ) : (
+      <>
+        <GoogleButton next={next} />
+        <form method="post">
+          <label>Email<input class="field" type="email" name="email" autocomplete="username" value={email} required /></label>
+          <label>Password<input class="field" type="password" name="password" autocomplete="current-password" required /></label>
+          <button class="btn btn--primary" type="submit" data-busy="Signing in…">Sign in</button>
+        </form>
+        <p class="also"><a class="text-link" href="/account/forgot">Forgot your password?</a></p>
+      </>
+    )}
+    <p class="also">New here? <a class="text-link" href={`/account/sign-up${keep}`}>Create an account</a></p>
+  </AuthLayout>
+)}

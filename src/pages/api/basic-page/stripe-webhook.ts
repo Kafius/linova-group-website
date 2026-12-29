@@ -2,12 +2,10 @@
 // Any failure answers 500 so Stripe sends the message again.
 import type { APIRoute } from 'astro';
 import type Stripe from 'stripe';
-import { checkOwnership, origin, publishPaid, stripe, takeOffline } from '../../../lib/basic-page/billing';
+import { addOnBought, checkOwnership, idOf, origin, publishPaid, stripe, takeOffline } from '../../../lib/basic-page/billing';
 import { env, ready } from '../../../lib/basic-page/env';
 
 export const prerender = false;
-
-const idOf = (v: string | { id: string } | null | undefined) => (typeof v === 'string' ? v : (v?.id ?? ''));
 
 export const POST: APIRoute = async ({ request, url }) => {
   if (!ready()) return new Response('not configured', { status: 503 });
@@ -23,6 +21,7 @@ export const POST: APIRoute = async ({ request, url }) => {
       case 'checkout.session.completed':
       case 'checkout.session.async_payment_succeeded':
         await publishPaid(event.data.object, origin(url));
+        await addOnBought(event.data.object);
         break;
       case 'invoice.paid': {
         const sub = event.data.object.parent?.subscription_details;
@@ -32,7 +31,7 @@ export const POST: APIRoute = async ({ request, url }) => {
       }
       case 'customer.subscription.deleted': {
         const id = event.data.object.metadata.basic_page;
-        if (id) await takeOffline(id);
+        if (id) await takeOffline(id, { subscription: event.data.object.id });
         break;
       }
       case 'charge.refunded': {

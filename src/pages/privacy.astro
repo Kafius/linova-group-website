@@ -2,6 +2,7 @@
 // /privacy — plain-language privacy policy covering what the site actually
 // does: GA4 behind consent, Meta pixel on /lp/* only, Formspree, Calendly.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { basicPageOpen } from '../data/plans';
 ---
 
 <BaseLayout
@@ -42,6 +43,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           its own privacy policy; we receive the name, email, and time you
           give it.
         </p>
+
+        {basicPageOpen && (
+          <>
+            <h2 class="mt-4 font-display text-heading">Customer accounts</h2>
+            <p>
+              If you make an account, we keep your name, your email and the
+              websites you build. Supabase stores your sign-in, and we never see
+              your password. Stripe takes payments and keeps your card, and we
+              never see the number. Staying signed in uses cookies that do
+              nothing else. Ask us any time and we'll delete your account.
+            </p>
+          </>
+        )}
 
         <h2 class="mt-4 font-display text-heading">Your choices</h2>
         <p>

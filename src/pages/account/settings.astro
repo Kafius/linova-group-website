@@ -1,0 +1,107 @@
+---
+// /account/settings: name, email, password, and signing out everywhere.
+import AccountLayout from '../../components/account/AccountLayout.astro';
+import { auth, currentUser, markSignedIn, markSignedOut, signInFor } from '../../lib/accounts/session';
+import { tooMany } from '../../lib/basic-page/http';
+import { stripe } from '../../lib/basic-page/billing';
+import { customerOf } from '../../lib/basic-page/store';
+
+export const prerender = false;
+
+const here = '/account/settings';
+let user = await currentUser(Astro);
+if (!user) return Astro.redirect(signInFor(here));
+let error = '';
+let done = { name: 'Saved.', password: 'Your new password is saved, and other devices are signed out.', 'email-sent': 'Almost done. We sent a link to your old and new email. Press both to finish the change.', email: 'Your email is changed.' }[Astro.url.searchParams.get('done') ?? ''];
+
+// After an email change, receipts should go to the new address too.
+if (Astro.url.searchParams.get('done') === 'email') {
+  const customer = await customerOf(user.id);
+  if (customer) await stripe().customers.update(customer, { email: user.email }).catch((e) => console.error('[accounts] customer email', e));
+}
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = form.get('action');
+  const supabase = auth(Astro);
+  /** Asked again before anything that could lock the owner out. */
+  const knows = async () => {
+    if (tooMany('settings', user!.id, 10)) return false;
+    const { error: failed } = await supabase.auth.signInWithPassword({ email: user!.email, password: String(form.get('current') ?? '') });
+    return !failed;
+  };
+  if (action === 'name') {
+    const name = String(form.get('name') ?? '').trim().slice(0, 80);
+    const { error: failed } = await supabase.auth.updateUser({ data: { name } });
+    if (!failed) return Astro.redirect(`${here}?done=name`, 303);
+    error = "We couldn't save it. Try again in a minute.";
+  } else if (action === 'email') {
+    const email = String(form.get('email') ?? '').trim().toLowerCase().slice(0, 200);
+    if (!/^\S+@\S+\.\S+$/.test(email) || email === user.email) error = 'Enter a different email address.';
+    else if (!(await knows())) error = "Your current password isn't right.";
+    else {
+      const { error: failed } = await supabase.auth.updateUser({ email });
+      // The same answer if the address is taken, so it can't be used to look people up.
+      if (!failed || ['email_exists', 'user_already_exists'].includes(failed.code ?? '') || failed.status === 422) return Astro.redirect(`${here}?done=email-sent`, 303);
+      error = "We couldn't send the emails. Try again in a minute.";
+    }
+  } else if (action === 'password') {
+    const password = String(form.get('password') ?? '');
+    if (password.length < 8 || password.length > 72) error = 'Use a password between 8 and 72 characters.';
+    else if (!(await knows())) error = "Your current password isn't right.";
+    else {
+      const { error: failed } = await supabase.auth.updateUser({ password });
+      if (!failed) {
+        await supabase.auth.signOut({ scope: 'others' });
+        markSignedIn(Astro);
+        return Astro.redirect(`${here}?done=password`, 303);
+      }
+      error = failed.code === 'same_password' ? 'That is already your password.' : failed.code === 'weak_password' ? 'That password is too easy to guess. Try a longer one.' : "We couldn't save it. Try again in a minute.";
+    }
+  } else if (action === 'everywhere') {
+    await supabase.auth.signOut({ scope: 'global' });
+    markSignedOut(Astro);
+    return Astro.redirect('/account/sign-in?why=out', 303);
+  }
+  if (error) done = undefined;
+}
+---
+
+<AccountLayout title="Settings" user={user} current="settings" done={done} error={error}>
+  <h1 class="m-0 text-title">Settings</h1>
+  <section class="panel mt-7">
+    <h2>Your name</h2>
+    <form method="post"><label>Name<input class="field" name="name" autocomplete="name" maxlength="80" value={user.name} required /></label><button class="btn btn--primary" name="action" value="name" data-busy="Saving…">Save name</button></form>
+  </section>
+  <section class="panel">
+    <h2>Email</h2>
+    <p class="say">You sign in with {user.email}.</p>
+    <form method="post">
+      <label>New email<input class="field" type="email" name="email" autocomplete="email" required /></label>
+      <label>Current password<input class="field" type="password" name="current" autocomplete="current-password" required /></label>
+      <button class="btn btn--primary" name="action" value="email" data-busy="Sending…">Change email</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Password</h2>
+    <form method="post">
+      <input type="hidden" name="username" value={user.email} autocomplete="username" />
+      <label>Current password<input class="field" type="password" name="current" autocomplete="current-password" required /></label>
+      <label>New password<input class="field" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required /></label>
+      <button class="btn btn--primary" name="action" value="password" data-busy="Saving…">Change password</button>
+    </form>
+    <p class="say"><a class="text-link" href="/account/forgot">Forgot it, or signed up with Google?</a></p>
+  </section>
+  <section class="panel">
+    <h2>Sign out everywhere</h2>
+    <p class="say">Use this if you lost a phone or signed in on a shared computer.</p>
+    <form method="post"><button class="btn btn--quiet" name="action" value="everywhere">Sign out on every device</button></form>
+  </section>
+  <p class="say mt-7">Want your account deleted? <a class="text-link" href="/contact">Send us a message</a> and we'll take care of it.</p>
+</AccountLayout>
+
+<style>
+  .say { margin: 0.6rem 0 0; color: var(--color-fg-dim); line-height: 1.6; }
+  .panel form { display: grid; justify-items: start; gap: 1rem; max-width: 26rem; margin-top: 1.1rem; }
+  label { display: grid; gap: 0.4rem; width: 100%; font-weight: 600; }
+</style>

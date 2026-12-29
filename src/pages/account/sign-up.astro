@@ -1,0 +1,67 @@
+---
+import AuthLayout from '../../components/account/AuthLayout.astro';
+import Closed from '../../components/account/Closed.astro';
+import GoogleButton from '../../components/account/GoogleButton.astro';
+import { accountsOpen, auth, currentUser, markSignedIn, packNext, safeNext } from '../../lib/accounts/session';
+import { tooMany } from '../../lib/basic-page/http';
+
+export const prerender = false;
+
+const open = accountsOpen();
+const next = safeNext(Astro.url.searchParams.get('next'));
+const building = next.startsWith('/start');
+let error = '';
+let sent = '';
+let name = '';
+let email = '';
+
+if (open && (await currentUser(Astro))) return Astro.redirect(next);
+
+if (open && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  name = String(form.get('name') ?? '').trim().slice(0, 80);
+  email = String(form.get('email') ?? '').trim().toLowerCase().slice(0, 200);
+  const password = String(form.get('password') ?? '');
+  if (tooMany('sign-up', Astro.clientAddress, 12)) error = 'Too many tries in an hour. Wait a little and try again.';
+  else if (!/^\S+@\S+\.\S+$/.test(email)) error = 'Check your email address.';
+  else if (password.length < 8 || password.length > 72) error = 'Use a password between 8 and 72 characters.';
+  else {
+    const supabase = auth(Astro);
+    const { data, error: failed } = await supabase.auth.signUp({ email, password, options: { data: { name, next: packNext(next) } } });
+    if (data?.session) {
+      markSignedIn(Astro);
+      return Astro.redirect(next, 303);
+    }
+    if (!failed) sent = email;
+    // Says the same thing whether or not the email is taken, so this page
+    // can't be used to find out who our customers are.
+    else if (['user_already_exists', 'email_exists'].includes(failed.code ?? '') || /already registered/i.test(failed.message)) sent = email;
+    else if (failed.code === 'weak_password') error = 'That password is too easy to guess. Try a longer one.';
+    else if (failed.status === 429) error = 'We just sent you an email. Wait a minute before asking for another.';
+    else {
+      console.error('[accounts] sign up', failed.message);
+      error = "We couldn't make your account. Try again in a minute.";
+    }
+  }
+}
+---
+
+{!open ? <Closed /> : sent ? (
+  <AuthLayout title="Check your email" heading="Check your email">
+    <p class="also">We sent a link to <strong>{sent}</strong>. Press it to confirm your email and {building ? 'carry on with your website. We kept everything you made' : 'open your account'}.</p>
+    <p class="also">Nothing there after a few minutes? Look in your spam folder. If you already have an account with this email, <a class="text-link" href={`/account/sign-in?next=${encodeURIComponent(next)}`}>sign in</a> instead.</p>
+  </AuthLayout>
+) : (
+  <AuthLayout title="Create your account" heading="Create your account" error={error}>
+    <p class="also">{building ? 'Your website is saved. Make an account to finish it and put it online.' : 'Build your website, see your plan and manage your payments in one place.'}</p>
+    <GoogleButton next={next} />
+    <form method="post">
+      <label>Your name<input class="field" name="name" autocomplete="name" maxlength="80" value={name} required /></label>
+      <label>Email<input class="field" type="email" name="email" autocomplete="email" value={email} required /></label>
+      <label>Password<input class="field" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required /><small>At least 8 characters.</small></label>
+      <button class="btn btn--primary" type="submit" data-busy="Creating your account…">Create account</button>
+    </form>
+    <p class="also">Already have an account? <a class="text-link" href={`/account/sign-in?next=${encodeURIComponent(next)}`}>Sign in</a></p>
+    <p class="also text-caption">By creating an account you agree to our <a class="text-link" href="/terms">terms</a> and <a class="text-link" href="/privacy">privacy policy</a>.</p>
+  </AuthLayout>
+)}

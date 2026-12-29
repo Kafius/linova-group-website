@@ -237,7 +237,6 @@ const billing = [
             <p class="mt-4 text-body text-fg-dim">Your page updates within about a minute.</p>
             <p class="mt-4 text-body"><a class="text-link" data-page-link target="_blank" rel="noopener">Open your page</a></p>
             <div class="mt-10 flex flex-col items-start gap-3 border-t border-line pt-6">
-              <button class="btn btn--quiet" type="button" data-billing hidden>Manage payments or cancel</button>
               <button class="btn btn--quiet" type="button" data-download hidden>Download your page</button>
               <p class="status" data-status="account" role="status"></p>
             </div>
@@ -278,7 +277,15 @@ const billing = [
       <button class="btn btn--quiet see" type="button" data-see>Preview</button>
       <button class="btn btn--primary" type="submit" data-next>Continue</button>
     </div>
-    {!editing && <button class="text-link small mt-6" type="button" data-start-over hidden>Clear everything and start over</button>}
+    {!editing && (
+      <>
+        <p class="status mt-4" data-status="later" role="status"></p>
+        <div class="mt-4 flex flex-wrap gap-x-7" data-extras>
+          <button class="text-link small" type="button" data-later hidden>Save and finish later</button>
+          <button class="text-link small" type="button" data-start-over hidden>Clear everything and start over</button>
+        </div>
+      </>
+    )}
   </form>
 
   <div class="preview" data-preview aria-label="Your page so far" role="region">
@@ -301,7 +308,8 @@ const billing = [
      loads on /start and /start/edit. */
   .builder { display: grid; max-width: 1480px; margin: 0 auto; }
   .form { min-width: 0; padding: 2.5rem 1.5rem 7rem; }
-  .builder [hidden], .builder[hidden] { display: none !important; }
+  .builder [hidden], .builder[hidden], .opening .builder { display: none !important; }
+  .opening [data-loading] { display: block !important; }
   .form h1:focus { outline: none; }
   .progress { margin: 0 0 0.75rem; }
   .ask { font-size: 1rem; font-weight: 600; line-height: 1.4; }

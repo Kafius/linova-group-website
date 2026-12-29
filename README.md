@@ -68,26 +68,34 @@ light up as values arrive:
 | `GOOGLE_PLACES_API_KEY` / `GOOGLE_PLACE_ID` | **empty** | Google reviews band |
 | `PUBLIC_FEATURE_GOOGLE_REVIEWS` | `false` | the reviews feature flag |
 
-## Basic Page (self-serve)
+## Basic Page and customer accounts (self-serve)
 
-Customers build a one-page site at `/start`, pay with Stripe, and it goes online
-at `/p/<business-name>` with nobody at Linova involved. Every other plan on
-`/plans` goes to `/book`.
+Customers build a one-page site at `/start`, make an account, pay with Stripe,
+and it goes online at `/p/<business-name>` with nobody at Linova involved. In
+`/account` they edit it, switch to yearly, cancel, buy add-ons and see receipts.
+Moving up to a bigger plan goes to `/book`.
 
 | Where | What |
 |---|---|
 | `src/basic-page/skills/*.md` | one file per kind of business: what to ask, which templates to offer, how Claude should word a tagline. Start here to change anything. See `src/basic-page/README.md` |
 | `src/basic-page/render.ts` | draws the page. The preview, the published page and the download all use it |
 | `src/data/plans.ts` | prices for `/plans` and the checkout |
+| `src/data/marketingPlans.ts` | names and prices of the add-ons, shared with `/plans/marketing` |
 | `src/components/basic-page/` | the builder screen |
+| `src/pages/account/`, `src/components/account/`, `src/lib/accounts/` | sign-in and the customer's account |
+| `supabase/emails/` | the sign-in emails, to paste into Supabase |
 | `src/lib/basic-page/`, `src/pages/api/basic-page/` | Claude, Stripe, storage |
+
+**Where things are kept:** Supabase only knows names, emails and passwords, and has
+no tables. Pages are in Vercel Blob. Stripe is the record of who pays for what, so
+the account never disagrees with billing.
 
 **What happens to a page:** a draft is saved at checkout and clears itself after
 30 days if nobody pays. Paying puts it online. Cancelling takes it offline when
 the paid time ends. After 24 monthly or 2 yearly payments, billing stops and the
 page is theirs. A full refund of a one-time purchase takes it offline.
 
-**Turning it on** (it stays closed until step 6, so merging early is safe):
+**Turning it on** (it stays closed until the last step, so merging early is safe):
 
 1. **Claude:** create an API key at platform.claude.com and set a monthly spend
    limit. Add `ANTHROPIC_API_KEY`.
@@ -102,10 +110,27 @@ page is theirs. A full refund of a one-time purchase takes it offline.
    Stripe Tax and set `STRIPE_AUTOMATIC_TAX=true`.
 5. **Storage:** in Vercel, create a **private** Blob store and connect it to this
    project. Add `BASIC_PAGE_SECRET` (long random text; never change it).
-6. Buy a page with a Stripe test card, then set `PUBLIC_BASIC_PAGE_OPEN=true`
-   and redeploy.
+6. **Accounts:** make a Supabase project just for this. Add `ACCOUNTS_SUPABASE_URL`
+   and `ACCOUNTS_SUPABASE_KEY` (the publishable key, never the secret one). Then,
+   under Authentication:
+   - URL Configuration: Site URL `https://www.thelinovagroup.com`, and add
+     `https://www.thelinovagroup.com/account/callback` to the redirect URLs
+   - Sign In / Providers: keep "Confirm email" on, minimum password length 8
+   - Emails, SMTP: use Resend (Supabase's own sender only allows a few emails an
+     hour, and new free projects can't change the emails without this). Turn off
+     click tracking in Resend, or the links break
+   - Emails, Templates: paste in `supabase/emails/confirm.html` (Confirm signup),
+     `recovery.html` (Reset password) and `email_change.html` (Change email address)
+   - Free Supabase projects pause when nobody uses them for a while, and then
+     nobody can sign in. Use a paid project once there are customers.
+7. **Email:** add `RESEND_API_KEY` and `BASIC_PAGE_EMAIL_FROM`. Without them nobody is
+   told when a customer buys an add-on; it only shows in Stripe.
+8. Optional: turn on Google in Supabase, then set `ACCOUNTS_GOOGLE=true`.
+9. Make an account, buy a page with a Stripe test card, then set
+   `PUBLIC_BASIC_PAGE_OPEN=true` and redeploy.
 
-Lost edit link? It is saved on the customer in Stripe, under metadata.
+**A customer can't get into their account?** A private edit link for each page is
+saved on the customer in Stripe, under metadata.
 
 ## Sanity (case studies)
 

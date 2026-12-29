@@ -1,0 +1,52 @@
+---
+// Where the links in our emails land. The link itself changes nothing: many
+// inboxes open links to scan them, which would use it up before the customer
+// does. Pressing the button is what confirms.
+import type { EmailOtpType } from '@supabase/supabase-js';
+import AuthLayout from '../../components/account/AuthLayout.astro';
+import Closed from '../../components/account/Closed.astro';
+import { accountsOpen, allowNewPassword, auth, markSignedIn, unpackNext } from '../../lib/accounts/session';
+
+export const prerender = false;
+
+const open = accountsOpen();
+const q = Astro.url.searchParams;
+const type = q.get('type') as 'signup' | 'recovery' | 'email_change' | null;
+const token = q.get('token_hash') ?? '';
+const next = unpackNext(q.get('to'));
+let half = false;
+
+if (open) {
+  if (!type || !['signup', 'recovery', 'email_change'].includes(type) || !/^[\w-]{10,200}$/.test(token)) return Astro.redirect('/account/sign-in?why=link');
+  if (Astro.request.method === 'POST') {
+    const { data, error } = await auth(Astro).auth.verifyOtp({ type: type as EmailOtpType, token_hash: token });
+    if (error) return Astro.redirect('/account/sign-in?why=link', 303);
+    if (data.session) {
+      markSignedIn(Astro);
+      if (type === 'recovery') {
+        allowNewPassword(Astro);
+        return Astro.redirect('/account/new-password', 303);
+      }
+      return Astro.redirect(type === 'email_change' ? '/account/settings?done=email' : next, 303);
+    }
+    half = type === 'email_change';
+    if (!half) return Astro.redirect('/account/sign-in?why=confirmed', 303);
+  }
+}
+const words = {
+  signup: ['Confirm your email', 'One press and your account is ready.', next.startsWith('/start') ? 'Confirm and open my website' : 'Confirm my email'],
+  recovery: ['Choose a new password', 'Press the button to carry on.', 'Continue'],
+  email_change: ['Confirm your new email', 'Press the button to confirm the change.', 'Confirm the change'],
+}[type ?? 'signup'];
+---
+
+{!open ? <Closed /> : half ? (
+  <AuthLayout title="One more step" heading="One more step">
+    <p class="also">Thanks. Now press the link in the email we sent to your other address. The change happens once both are confirmed.</p>
+  </AuthLayout>
+) : (
+  <AuthLayout title={words[0]} heading={words[0]}>
+    <p class="also">{words[1]}</p>
+    <form method="post"><button class="btn btn--primary" type="submit" data-busy="One moment…">{words[2]}</button></form>
+  </AuthLayout>
+)}

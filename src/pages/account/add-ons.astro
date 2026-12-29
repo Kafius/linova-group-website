@@ -1,0 +1,135 @@
+---
+// /account/add-ons: what they have, and what they can add.
+import AccountLayout from '../../components/account/AccountLayout.astro';
+import { addOns, doublesUp, findAddOn, includedAlready } from '../../data/addOns';
+import { currentUser, signInFor } from '../../lib/accounts/session';
+import { day, runningAddOns, subscriptionsOf } from '../../lib/accounts/plan';
+import { addOnCheckoutUrl, idOf, origin, setEnding, stripe } from '../../lib/basic-page/billing';
+import { ready } from '../../lib/basic-page/env';
+import { tooMany } from '../../lib/basic-page/http';
+import { customerOf } from '../../lib/basic-page/store';
+
+export const prerender = false;
+
+const here = '/account/add-ons';
+const user = await currentUser(Astro);
+if (!user) return Astro.redirect(signInFor(here));
+
+const customer = await customerOf(user.id);
+let error = '';
+let broken = false;
+const owned = () => new Set(runningAddOns(subs).map((r) => r.addOn.id));
+let subs = await subscriptionsOf(customer).catch((e) => (console.error('[accounts] add-ons', e), (broken = true), []));
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = form.get('action');
+  try {
+    if (action === 'buy') {
+      const addOn = findAddOn(form.get('id'));
+      if (!ready()) error = "You can't buy add-ons online just yet. Book a call and we'll set it up.";
+      else if (tooMany('add-on', user.id, 20)) error = 'Too many tries in an hour. Wait a little.';
+      else if (addOn && owned().has(addOn.id)) error = `You already have ${addOn.name}.`;
+      else if (addOn && includedAlready(addOn.id, owned())) error = `${addOn.name} is already part of your Complete plan.`;
+      else if (addOn && doublesUp(addOn.id, owned())) error = 'You already pay for part of Complete. Send us a message and we\'ll move you over, so you never pay twice.';
+      else if (addOn) return Astro.redirect(await addOnCheckoutUrl(addOn, origin(Astro.url), user), 303);
+    } else {
+      // Only a plan on this customer's own list can be changed.
+      const mine = runningAddOns(subs).find((r) => r.subscription === form.get('id'));
+      if (mine && (action === 'cancel' || action === 'keep')) {
+        await setEnding(mine.subscription, action === 'cancel');
+        return Astro.redirect(`${here}?done=${action}`, 303);
+      }
+    }
+  } catch (err) {
+    console.error('[accounts] add-on', err);
+    error = "That didn't go through, and nothing was charged. Try again in a minute.";
+  }
+}
+
+const bought = Astro.url.searchParams.get('bought') ?? '';
+let thanks = '';
+if (/^cs_[A-Za-z0-9_]{10,200}$/.test(bought) && customer) {
+  const session = await stripe().checkout.sessions.retrieve(bought).catch(() => null);
+  const addOn = session && idOf(session.customer) === customer && session.payment_status === 'paid' ? findAddOn(session.metadata?.add_on) : undefined;
+  if (addOn) thanks = `Thanks. ${addOn.name} is paid for, and we'll email ${user.email} to get started.`;
+}
+const done = thanks || { cancel: 'Cancelled. It runs until the end of the time you paid for.', keep: 'It carries on as before.' }[Astro.url.searchParams.get('done') ?? ''];
+
+const running = runningAddOns(subs);
+const has = owned();
+const groups = [
+  { name: 'Looked after every month', items: addOns.filter((a) => a.monthly && !a.id.startsWith('posts-')) },
+  { name: 'Posts designed for you', items: addOns.filter((a) => a.id.startsWith('posts-')) },
+  { name: 'One time', items: addOns.filter((a) => !a.monthly) },
+];
+---
+
+<AccountLayout title="Add-ons" user={user} current="add-ons" done={done} error={error}>
+  <h1 class="m-0 text-title">Add-ons</h1>
+
+  <section class="panel mt-7">
+    <h2>What you have</h2>
+    {broken ? <p class="say">We can't show your add-ons right now. Try again in a minute.</p> : running.length === 0 ? <p class="say">Nothing yet.</p> : (
+      <ul class="have">
+        {running.map((r) => (
+          <li>
+            <div><h3>{r.addOn.name}</h3><p>${r.addOn.price} a month. {r.state.status === 'ending' ? `Ends on ${day(r.state.date)}.` : r.state.status === 'late' ? 'Your last payment didn\'t go through.' : `Next payment on ${day(r.state.date)}.`}</p></div>
+            {r.state.status === 'ending' ? (
+              <form method="post"><input type="hidden" name="id" value={r.subscription} /><button class="btn btn--quiet btn--sm" name="action" value="keep">Keep it</button></form>
+            ) : (
+              <details class="sure"><summary>Cancel<span class="sr-only"> {r.addOn.name}</span></summary><form method="post"><input type="hidden" name="id" value={r.subscription} /><button class="btn btn--quiet btn--sm" name="action" value="cancel">Yes, cancel it</button></form></details>
+            )}
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
+  {groups.map((g) => (
+    <section class="group">
+      <h2>{g.name}</h2>
+      <ul class:list={['shop', g.items.length === 4 && 'shop--four']}>
+        {g.items.map((a) => (
+          <li class="panel">
+            <h3>{a.name}</h3>
+            <p class="price"><strong>${a.price}</strong>{a.monthly && ' a month'}</p>
+            <p class="detail">{a.detail}</p>
+            {a.includes.length > 0 && <ul class="inc">{a.includes.map((i) => <li>{i}</li>)}</ul>}
+            {has.has(a.id) ? <p class="tag tag--on">You have this</p> : includedAlready(a.id, has) ? <p class="tag tag--on">Part of Complete</p> : doublesUp(a.id, has) ? (
+              <p class="swap">You have part of this already. <a class="text-link" href="/contact">Ask us to move you over</a>.</p>
+            ) : (
+              <form method="post"><input type="hidden" name="id" value={a.id} /><button class="btn btn--quiet" name="action" value="buy" data-busy="Opening payment…">Add<span class="sr-only"> {a.name}</span></button></form>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <p class="fine">Canadian dollars, plus HST. Not sure what you need? <a class="text-link" href="/book">Book a call</a>.</p>
+</AccountLayout>
+
+<style>
+  .say { margin: 0.6rem 0 0; color: var(--color-fg-dim); line-height: 1.6; }
+  .have { margin: 0.9rem 0 0; padding: 0; list-style: none; }
+  .have li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding: 0.9rem 0; border-top: 1px solid var(--color-line); }
+  .have h3, .shop h3 { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
+  .have p { margin: 0.2rem 0 0; color: var(--color-fg-dim); }
+  .sure summary { display: flex; align-items: center; min-height: 44px; list-style: none; text-decoration: underline; text-underline-offset: 4px; color: var(--color-fg-dim); cursor: pointer; }
+  .sure summary::-webkit-details-marker { display: none; }
+  .sure[open] summary { display: none; }
+  .group { margin-top: 3rem; }
+  .group > h2 { margin: 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.015em; }
+  .shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 1rem; margin: 1.1rem 0 0; padding: 0; list-style: none; }
+  .shop > li { display: flex; flex-direction: column; margin: 0 !important; }
+  .price { margin: 0.5rem 0 0; color: var(--color-fg-dim); font-variant-numeric: tabular-nums; }
+  .price strong { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; color: var(--color-fg); }
+  .detail { margin: 0.35rem 0 1rem; line-height: 1.5; color: var(--color-fg-dim); }
+  .shop--four { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+  .inc { display: grid; gap: 0.45rem; margin: 0 0 1.25rem; padding: 0; list-style: none; font-size: 0.9375rem; line-height: 1.45; }
+  .inc li { position: relative; margin: 0; padding-left: 1.5rem; }
+  .inc li::before { content: ''; position: absolute; left: 0.1rem; top: 0.28em; width: 0.8rem; height: 0.42rem; border: solid #8a6420; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+  .swap { margin: auto 0 0; font-size: 0.9375rem; line-height: 1.5; color: var(--color-fg-dim); }
+  .shop form, .shop .tag { margin: auto 0 0; align-self: flex-start; }
+  .fine { margin: 2rem 0 0; font-size: 0.9375rem; color: var(--color-fg-dim); }
+</style>

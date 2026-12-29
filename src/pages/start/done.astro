@@ -4,7 +4,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { origin, publishPaid, stripe } from '../../lib/basic-page/billing';
 import { env, ready } from '../../lib/basic-page/env';
-import { editToken } from '../../lib/basic-page/http';
 
 export const prerender = false;
 
@@ -14,7 +13,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
 const base = origin(Astro.url);
 const sessionId = Astro.url.searchParams.get('session') ?? '';
 let page = '';
-let edit = '';
+let id = '';
 let name = '';
 let emailed = '';
 let waiting = false;
@@ -25,7 +24,7 @@ if (ready() && /^cs_[A-Za-z0-9_]{10,200}$/.test(sessionId)) {
     const record = await publishPaid(session, base);
     if (record && record.status !== 'offline') {
       page = `${base}/p/${record.slug}`;
-      edit = `${base}/start/edit#${editToken(record.id)}`;
+      id = record.id;
       name = record.page.name;
       emailed = env('RESEND_API_KEY') ? (session.customer_details?.email ?? '') : '';
     } else waiting = session.status === 'complete' && session.payment_status !== 'paid';
@@ -45,16 +44,15 @@ const shown = page.replace(/^https?:\/\/(www\.)?/, '');
           <h1 class="m-0 max-w-[20ch] text-display">{name} is online</h1>
           <p class="mt-6 text-heading"><a class="text-link" href={page} style="overflow-wrap:anywhere">{shown}</a></p>
           <div class="mt-14 max-w-[60ch] border-t border-line pt-8">
-            <h2 class="m-0 text-heading">Save your private edit link</h2>
+            <h2 class="m-0 text-heading">Change it any time</h2>
             <p class="mt-3 text-body text-fg-dim">
-              Use it to change your hours, photo or wording, and to manage your payments. Anyone who has it can change your page, so keep it to yourself.
-              {emailed && ` We also sent it to ${emailed}.`}
+              Your hours, photo, wording, plan and payments are all in your account.
+              {emailed && ` We sent the address of your page to ${emailed}.`}
             </p>
             <div class="mt-5 flex flex-wrap gap-3">
-              <button class="btn btn--primary" type="button" data-copy={edit}>Copy edit link</button>
-              <a class="btn btn--quiet" href={edit}>Edit your page</a>
+              <a class="btn btn--primary" href="/account">Go to your account</a>
+              <a class="btn btn--quiet" href={`/start/edit?site=${id}`}>Edit your page</a>
             </div>
-            <p class="mt-3 text-caption text-fg-dim" role="status" data-copied></p>
           </div>
           </div>
           <div class="online" aria-hidden="true"><iframe src={page} title="" tabindex="-1" loading="lazy"></iframe></div>
@@ -70,7 +68,7 @@ const shown = page.replace(/^https?:\/\/(www\.)?/, '');
           <p class="mt-5 max-w-[54ch] text-body text-fg-dim">If you did pay, your page may already be online. Send us a message with your business name and we'll send you the links.</p>
           <div class="mt-8 flex flex-wrap gap-3">
             <a class="btn btn--primary" href="/contact">Send a message</a>
-            <a class="btn btn--quiet" href="/start">Back to your page</a>
+            <a class="btn btn--quiet" href="/account">Go to your account</a>
           </div>
         </>
       )
@@ -85,20 +83,10 @@ const shown = page.replace(/^https?:\/\/(www\.)?/, '');
 </style>
 
 <script>
-  // Only clear the saved draft once the page is really online.
-  const button = document.querySelector<HTMLButtonElement>('[data-copy]');
-  if (button) {
+  // The draft in this browser is done with once the page is really online.
+  if (document.querySelector('.online')) {
     try {
       localStorage.removeItem('linova:basic-page');
     } catch { /* storage is off */ }
-    button.addEventListener('click', async () => {
-      const note = document.querySelector('[data-copied]')!;
-      try {
-        await navigator.clipboard.writeText(button.dataset.copy!);
-        note.textContent = 'Copied. Paste it somewhere safe.';
-      } catch {
-        note.textContent = button.dataset.copy!;
-      }
-    });
   }
 </script>

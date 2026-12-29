@@ -1,0 +1,39 @@
+---
+import AuthLayout from '../../components/account/AuthLayout.astro';
+import Closed from '../../components/account/Closed.astro';
+import { accountsOpen, auth } from '../../lib/accounts/session';
+import { tooMany } from '../../lib/basic-page/http';
+
+export const prerender = false;
+
+const open = accountsOpen();
+let sent = '';
+let error = '';
+if (open && Astro.request.method === 'POST') {
+  const email = String((await Astro.request.formData()).get('email') ?? '').trim().toLowerCase().slice(0, 200);
+  if (tooMany('forgot', Astro.clientAddress, 10) || tooMany('forgot-email', email, 4)) error = 'Too many tries in an hour. Wait a little and try again.';
+  else {
+    const { error: failed } = await auth(Astro).auth.resetPasswordForEmail(email);
+    if (failed && failed.status !== 429 && (failed.status ?? 500) >= 500) {
+      console.error('[accounts] forgot', failed.message);
+      error = "We couldn't send the email. Try again in a minute.";
+    } else sent = email; // the same answer whether or not we know the address
+  }
+}
+---
+
+{!open ? <Closed /> : sent ? (
+  <AuthLayout title="Check your email" heading="Check your email">
+    <p class="also">If <strong>{sent}</strong> has an account, a link to choose a new password is on its way. It works for one hour.</p>
+    <p class="also"><a class="text-link" href="/account/sign-in">Back to sign in</a></p>
+  </AuthLayout>
+) : (
+  <AuthLayout title="New password" heading="Choose a new password" error={error}>
+    <p class="also">Enter your email and we'll send you a link.</p>
+    <form method="post">
+      <label>Email<input class="field" type="email" name="email" autocomplete="username" required /></label>
+      <button class="btn btn--primary" type="submit" data-busy="Sending…">Send the link</button>
+    </form>
+    <p class="also"><a class="text-link" href="/account/sign-in">Back to sign in</a></p>
+  </AuthLayout>
+)}
